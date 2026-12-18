@@ -22,10 +22,9 @@ const schema = {
 ---
 
 <Main title={`Miraka Tools | ${t('Free tools for websites, design and office')}`} description={t('Website check, Swiss QR-bill, AI prompts, QR codes, images and colors. Free, without an account.')} schema={schema}>
-  <h1 class="mk-home-title">Miraka Tools</h1>
-  <p class="mk-home-lead">{t('Utilities for everyday digital work. Free, without an account.')}</p>
+  <h1 class="mk-sr">Miraka Tools: {t('Free tools for websites, design and office')}</h1>
 
-  {groups.filter((g) => g !== 'Take a break').map((g) => (
+  {groups.map((g) => (
     <section class="mk-section">
       <h2>{t(g)}</h2>
       <div class="mk-cards">
@@ -67,16 +66,31 @@ const schema = {
                 <svg height="62" viewBox="0 0 220 62"><rect width="90" height="8" y="2" fill="#BDBABB" /><rect width="200" height="15" y="18" fill="#1A1A1A" /><rect width="220" height="8" y="42" fill="#BDBABB" /><rect width="150" height="8" y="54" fill="#BDBABB" /></svg>
               )}
               {x.href === '/campaign-links' && <code style="font-size:13px;line-height:1.6;overflow-wrap:anywhere">miraka.ch/?utm_source=<mark style="background:#F37021">linkedin</mark>&amp;utm_medium=<mark style="background:#F37021">social</mark></code>}
+              {x.href === '/tictactoe' && (
+                <svg height="76" viewBox="0 0 76 76" fill="none" stroke="#1A1A1A" stroke-width="4"><path d="M26 0v76M50 0v76M0 26h76M0 50h76" stroke-width="3" /><path d="M6 6l13 13M19 6L6 19M32 32l12 12M44 32L32 44" /><g stroke="#F37021"><circle cx="63" cy="13" r="7" /><circle cx="13" cy="63" r="7" /></g></svg>
+              )}
+              {x.href === '/snake' && (
+                <svg height="66" viewBox="0 0 220 66"><path d="M0 46h20v20H0zM22 46h20v20H22zM44 46h20v20H44zM44 24h20v20H44zM66 24h20v20H66zM88 24h20v20H88z" fill="#81D8D0" /><path d="M110 24h20v20h-20z" fill="#1A1A1A" /><circle cx="186" cy="34" r="10" fill="#F37021" /></svg>
+              )}
+              {x.href === '/run' && (
+                <svg height="76" viewBox="0 0 230 76"><path d="M0 72h230v4H0z" fill="#1A1A1A" /><text x="34" y="46" font-size="50" font-weight="900" fill="#F37021">&amp;</text><path d="M50 50l-8 12M60 50l10 10" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round" /><path d="M120 28h14v44h-14zM136 28h14v44h-14zM152 28h14v44h-14zM204 46h22l-4 26h-14zM201 40h28v6h-28z" fill="#1A1A1A" /></svg>
+              )}
+              {x.href === '/courier' && (
+                <svg height="76" viewBox="0 0 230 76"><path d="M0 0h230v3H0zM0 73h230v3H0z" fill="#1A1A1A" /><path d="M0 38h230" stroke="#BDBABB" stroke-width="3" stroke-dasharray="18 14" /><rect x="12" y="44" width="56" height="24" rx="5" fill="#F37021" /><path d="M52 48h7v16h-7z" fill="#fff" /><rect x="120" y="9" width="52" height="23" rx="5" fill="#1A1A1A" /><path d="M127 13h7v15h-7z" fill="#fff" /><path d="M188 45h22v22h-22z" fill="#F37021" stroke="#1A1A1A" stroke-width="2.5" /><path d="M199 45v22M188 56h22" stroke="#1A1A1A" stroke-width="2.5" /></svg>
+              )}
               {x.href === '/html' && <code style="font-size:26px;font-weight:700">&lt;h1&gt;<span style="background:#F37021">Hello</span>&lt;/h1&gt;</code>}
             </div>
           </a>
         ))}
+        {g === 'Take a break' && (
+          <div class="mk-card mk-card-hero mk-card-hint">
+            <h3>{t('There is something hidden in the games')}</h3>
+            <p>{t('Whoever finds it gets 10% off the next project or a free consulting call with us.')}</p>
+            <div class="mk-card-art" aria-hidden="true"><svg height="76" viewBox="0 0 240 76" fill="none" stroke="#1A1A1A" stroke-width="4"><path d="M2 20h78v54H2z" fill="#81D8D0" /><path d="M2 20l39 30 39-30" /><path d="M104 62h22M144 62h22M184 62h22" stroke-linecap="round" /></svg></div>
+          </div>
+        )}
       </div>
     </section>
   ))}
 
-  <section class="mk-games">
-    <h2>{t('Take a break')}</h2>
-    {tools.filter((x) => x.group === 'Take a break').map((x) => <a class="mk-game-link" href={href(x.href)}><strong>{t(x.name)}</strong>{t(x.summary)}</a>)}
-  </section>
 </Main>

@@ -4,10 +4,12 @@ import '../styles/global.css';
 import Analytics from './analytics.astro';
 import { baseUrl } from '../lib/base-url';
 import { langOf, localHref, translator } from '../lib/i18n';
-import { groups, tools } from '../lib/tools';
+import { LOGO } from '../lib/site';
+import Footer from '../components/site/Footer.astro';
+import Header from '../components/site/Header.astro';
 
-interface Props { title: string; description: string; noindex?: boolean; schema?: object }
-const { title, description, noindex, schema } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; schema?: object; /** Tool pages: no site header, the whole left edge leads back. */ focus?: boolean }
+const { title, description, noindex, schema, focus } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const lang = langOf(path);
 const t = translator(lang);
@@ -17,7 +19,7 @@ const other = lang === 'de' ? 'en' : 'de';
 ---
 
 <!doctype html>
-<html lang={lang === 'de' ? 'de-CH' : 'en'}>
+<html lang={lang === 'de' ? 'de-CH' : 'en'} data-focus={focus ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,38 +48,27 @@ const other = lang === 'de' ? 'en' : 'de';
     {import.meta.env.PROD && <Analytics />}
   </head>
   <body>
-    <div class="mk-page">
-      <header class="mk-top">
-        <a class="mk-logo" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Miraka Tools home')}>
-          <img src="https://cdn.prod.website-files.com/68dc2b9c31cb83ac9f84a1af/68e0480bc44f1d28032afb51_LOGO%20MIRAKA%20%26%20CO%20PLAIN%20TEXT.png" alt="Miraka & Co." />
+    {focus ? (
+      <>
+        <a class="mk-back" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Back to all tools')}>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
         </a>
-        <div class="mk-tools-nav">
-          {!noindex && <a class="mk-lang" href={`${baseUrl}${localHref(base, other)}`} lang={other} hreflang={other}>{other === 'de' ? 'Deutsch' : 'English'}</a>}
-          <details class="mk-menu">
-            <summary>{t('All tools')}</summary>
-            <nav aria-label={t('All tools')}>
-              {groups.map((g) => tools.filter((x) => x.group === g).map((x) => <a href={`${baseUrl}${localHref(x.href, lang)}`} aria-current={base === x.href ? 'page' : undefined}>{t(x.name)}</a>))}
-            </nav>
-          </details>
+        <div class="mk-bar" id="top">
+          <img src={LOGO} alt="Miraka & Co." />
+          <a class="mk-lang" href={`${baseUrl}${localHref(base, other)}`} lang={other} hreflang={other}>{other === 'de' ? 'Deutsch' : 'English'}</a>
         </div>
-      </header>
-      <main><slot /></main>
-      <footer class="mk-foot">
-        <span>Miraka &amp; Co. GmbH, Basel</span>
-        <a class="mk-link" href="https://miraka.ch">miraka.ch</a>
-        <a class="mk-link" href="https://miraka.ch/contact">{t('Contact')}</a>
-        <a class="mk-link" href="https://miraka.ch/legal/impressum">{t('Imprint')}</a>
-        <a class="mk-link" href="https://miraka.ch/legal/datenschutz">{t('Privacy policy')}</a>
-      </footer>
-    </div>
+      </>
+    ) : <Header lang={lang} path={base} switcher={!noindex} />}
+    <main class="mk-page"><slot /></main>
+    <Footer />
     <script>
-      const menu = document.querySelector<HTMLDetailsElement>('.mk-menu')!;
-      document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); }
-      });
       // Keep what was entered in the address (?url=, ?c=) when the language changes.
       document.querySelector<HTMLAnchorElement>('.mk-lang')?.addEventListener('click', (e) => { (e.currentTarget as HTMLAnchorElement).search = location.search; });
+      // Coming from the overview, "back" returns to the same place on it.
+      document.querySelector<HTMLAnchorElement>('.mk-back')?.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        if (document.referrer.split(/[?#]/)[0].replace(/\/$/, '') === (e.currentTarget as HTMLAnchorElement).href.replace(/\/$/, '') && history.length > 1) { e.preventDefault(); history.back(); }
+      });
     </script>
   </body>
 </html>

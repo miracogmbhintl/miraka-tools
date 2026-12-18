@@ -30,7 +30,9 @@ Inter Tight, mit der Seite ausgeliefert (keine Verbindung zu Google Fonts). Tite
 - Rahmen 5 px, Radius 20 px. Auf dem Handy 3 px und 14 px.
 - Flächen Radius 14 px, Knöpfe und Felder 10 px, Höhe mindestens 44 px (kleine Knöpfe 36 px).
 - Links Eingaben, rechts Ergebnis. Auf dem Handy untereinander, bei Spielen zuerst das Spielfeld.
-- Jede Seite hat denselben Kopf mit Logo und Menü.
+- Die Startseite hat Kopf und Fuss von miraka.ch (`src/components/site`). Ändert sich die Navigation in Webflow, muss sie dort nachgezogen werden.
+- Tools und Spiele öffnen als eigene Ansicht ohne Kopf. Der ganze linke Rand ist der Zurück-Knopf, auf dem Handy steht er oben links. Der Fuss bleibt.
+- Alle Gruppen der Startseite, auch «Kurze Pause», verwenden dieselbe Karte.
 
 ## Verhalten
 
@@ -44,7 +46,7 @@ Englisch ist die Ausgangssprache, Deutsch (Schweiz) liegt unter `/de`. Texte ste
 
 ## Neues Tool ergänzen
 
-1. Eintrag in `src/lib/tools.ts` (Startseite, Menü, Titel und Sitemap folgen automatisch).
+1. Eintrag in `src/lib/tools.ts` (Startseite, Titel und Sitemap folgen automatisch).
 2. Komponente in `src/components/` aus den Bausteinen in `src/components/kit`.
 3. Seite in `src/pages/` nach dem Muster von `qr.astro`, dazu die deutsche Version in `src/pages/de/`.
 4. Neue Texte in `src/lib/de.ts` übersetzen.

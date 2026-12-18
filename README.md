@@ -1,6 +1,6 @@
 # Miraka Tools
 
-19 Werkzeuge auf Deutsch und Englisch für Web, Design und Marketing. Astro, React und Cloudflare Workers. Designregeln: [DESIGN.md](DESIGN.md).
+21 Werkzeuge und Spiele auf Deutsch und Englisch für Web, Design und Marketing. Astro, React und Cloudflare Workers. Designregeln: [DESIGN.md](DESIGN.md).
 
 ## Lokal starten
 
@@ -44,3 +44,18 @@ Der Worker heisst in `wrangler.jsonc` weiterhin `astro`. Wer den Namen ändert, 
 ## Bilder für den Blog
 
 `public/blog/` enthält je ein Titelbild pro Blogbeitrag. Nach dem Veröffentlichen sind sie unter `https://tools.miraka.ch/blog/tools-<name>.jpg` erreichbar und lassen sich von dort in Webflow übernehmen.
+
+## Versteckter Bonus in den Spielen
+
+Wer ihn findet, wählt zwischen 10% Rabatt und einem kostenlosen Gespräch. Der Bonus erscheint:
+
+| Spiel | Auslöser |
+|---|---|
+| Tic Tac Toe | drei Siege gegen «Einfach» oder ein Unentschieden gegen «Unschlagbar» |
+| Snake | der zehnte Bissen ist ein türkises Paket |
+| Ampersand Run | ab Mittwoch schwebt ein türkiser Umschlag vorbei, mit einem Sprung erreichbar |
+| Stadtkurier | ab Tour 3 liegt ein türkises Paket auf der Strasse, oder alle fünf Touren geschafft |
+
+- **Rabattcode:** `POST /api/bonus` schickt ihn per E-Mail an die Person und an `CONTACT_TO`. Pro E-Mail-Adresse gibt es immer denselben Code. Er wird mit `RESEND_API_KEY` berechnet: Wird der Schlüssel ersetzt, ändern sich die Codes, deshalb gilt die E-Mail an Miraka als Beleg. Eingelöste Codes werden nicht automatisch gesperrt.
+- **Gespräch:** In `src/lib/bonus.ts` den Buchungslink bei `BOOKING_URL` eintragen. Solange er leer ist, hinterlassen Besucher ihre E-Mail-Adresse und Miraka schlägt einen Termin vor.
+- Ohne `RESEND_API_KEY` und `CONTACT_FROM` öffnet sich stattdessen eine vorbereitete E-Mail.

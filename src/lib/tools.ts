@@ -29,8 +29,10 @@ export const tools: ToolInfo[] = [
   { href: '/campaign-links', name: 'Campaign Links', group: 'Everyday office', summary: 'Build consistent tracking links for every channel in one go, ready for Google Analytics.' },
   { href: '/brand-kit', name: 'Brand Kit', group: 'Everyday office', summary: 'Enter your company details, color and logo once. The other tools fill them in for you.' },
   { href: '/html', name: 'HTML Preview', group: 'Everyday office', summary: 'Write HTML and see it live at phone, tablet and desktop width.' },
-  { href: '/tictactoe', name: 'Tic Tac Toe', group: 'Take a break', summary: 'Play a friend or the computer.' },
+  { href: '/tictactoe', name: 'Tic Tac Toe', group: 'Take a break', summary: 'Play a friend or the computer, from easy to unbeatable.' },
   { href: '/snake', name: 'Snake', group: 'Take a break', summary: 'Arrow keys or swipe. Your best score is saved.' },
+  { href: '/run', name: 'Ampersand Run', group: 'Take a break', summary: 'Jump through the work week with the & from Miraka & Co., from Monday to Friday.' },
+  { href: '/courier', name: 'City Courier', group: 'Take a break', summary: 'Deliver parcels through the traffic. Five tours, each one faster than the last.' },
 ];
 
 export const groups: Group[] = ['Websites and search', 'Prompts for your own AI', 'Design and images', 'Everyday office', 'Take a break'];

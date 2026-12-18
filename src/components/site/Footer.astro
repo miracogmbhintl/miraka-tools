@@ -1,0 +1,23 @@
+---
+// The footer of miraka.ch, rebuilt with the same links and spacing.
+import { SITE } from '../../lib/site';
+const links = [['Contact', '/contact'], ['Services', '/services'], ['About Us', '/about'], ['Acquisition', '/acquisition'], ['Works', '/works']];
+---
+
+<footer class="ms-footer">
+  <div class="ms-footer-row">
+    <p>©Miraka &amp; Co.<br />Intl. {new Date().getFullYear()}</p>
+    <div>
+      <ul>
+        {links.map(([name, href]) => <li><a href={SITE + href}>{name}</a></li>)}
+        <li><a href="https://www.linkedin.com/company/miraka-co/" target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
+      <a class="ms-top" href="#top">Back to top <svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 13V1M1 6l5-5 5 5" /></svg></a>
+    </div>
+  </div>
+  <ul class="ms-legal">
+    <li><a href={`${SITE}/legal/impressum`}>Impressum</a></li>
+    <li><a href={`${SITE}/legal/datenschutz`}>Datenschutz</a></li>
+    <li><a href={`${SITE}/legal/cookies-einstellungen`}>Cookies Einstellungen</a></li>
+  </ul>
+</footer>

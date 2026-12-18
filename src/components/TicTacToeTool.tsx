@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { bestMove, winningLine, type Board, type Mark } from '../lib/games';
+import { Bonus, useBonus } from './Bonus';
 import { Panel, Segmented, Stage, Workbench } from './kit';
 import { t } from '../lib/i18n';
 
@@ -11,6 +12,12 @@ export default function TicTacToeTool() {
   const [starter, setStarter] = useState<Mark>('X');
   const [opponent, setOpponent] = useState<Opponent>('friend');
   const [score, setScore] = useState({ X: 0, O: 0, draw: 0 });
+
+  const bonus = useBonus();
+  // Hidden bonus: three wins against the computer, or one draw against the unbeatable one.
+  useEffect(() => {
+    if (!bonus.found && ((opponent === 'easy' && score.X === 3) || (opponent === 'hard' && score.draw === 1))) { const t = setTimeout(bonus.reveal, 700); return () => clearTimeout(t); }
+  }, [score, opponent]);
 
   const line = winningLine(board);
   const winner = line && board[line[0]];
@@ -45,10 +52,11 @@ export default function TicTacToeTool() {
         <>
           <Panel title={t('Opponent')}><Segmented label={t('Opponent')} value={opponent} onChange={(o) => { setOpponent(o); setBoard(EMPTY); setStarter('X'); setScore({ X: 0, O: 0, draw: 0 }); }} options={[{ value: 'friend', label: t('Friend') }, { value: 'easy', label: t('Easy') }, { value: 'hard', label: t('Unbeatable') }]} /></Panel>
           <Panel title={status}>
-            <div className="mk-score"><div><b>{score.X}</b>X{opponent !== 'friend' && ' (you)'}</div><div><b>{score.O}</b>O</div><div><b>{score.draw}</b>{t('Draws')}</div></div>
+            <div className="mk-score"><div><b>{score.X}</b>X{opponent !== 'friend' && ` (${t('you')})`}</div><div><b>{score.O}</b>O</div><div><b>{score.draw}</b>{t('Draws')}</div></div>
             <button type="button" className="mk-btn" onClick={again} disabled={moves === 0}>{over ? t('Play again') : t('New round')}</button>
             <p className="mk-sr" aria-live="polite">{status}</p>
           </Panel>
+          <Bonus {...bonus} game="Tic Tac Toe" />
         </>
       }
     >

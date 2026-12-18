@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CAR_W, jump, newDrive, newRun, RUNNER, runSpeed, steer, stepDrive, stepRun, TOURS, VAN } from '../src/lib/arcade.ts';
+import { discountCode } from '../src/lib/bonus.ts';
 import { buildScale, contrast, extractPalette, hexToOklch, normalizeHex, oklchToHex, rgbToHsl, hexToRgb } from '../src/lib/color.ts';
 import { campaignUrl, slug } from '../src/lib/campaign.ts';
 import { bestMove, newSnake, SIZE, snakeReducer, winningLine, type Board } from '../src/lib/games.ts';
@@ -160,4 +162,49 @@ test('texts are translated and keep their placeholders', async () => {
   assert.deepEqual(missing, []);
   const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
   for (const [a, b] of Object.entries(de)) assert.equal(vars(a), vars(b), a);
+});
+
+test('Ampersand Run: every obstacle can be jumped, the envelope can be reached', () => {
+  let found = 0;
+  for (const width of [300, 480, 800]) for (let seed = 1; seed <= 4; seed++) {
+    let n = seed; const rng = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+    const r = newRun('running');
+    for (let i = 0; i < 120 * 90 && r.state === 'running'; i++) {
+      const speed = runSpeed(r.day, width);
+      const next = r.obstacles.find((o) => o.x > RUNNER.x);
+      if ((next && next.x - RUNNER.x - RUNNER.w < speed * 0.16) || (r.egg && r.egg.x - RUNNER.x < speed * 0.3)) jump(r);
+      stepRun(r, 1 / 120, width, rng);
+    }
+    assert.equal(r.state, 'running', `width ${width}, seed ${seed}, score ${r.score}`);
+    assert.equal(r.day, 4);
+    if (r.found) found++;
+  }
+  assert.equal(found, 12);
+  const still = newRun('running');
+  for (let i = 0; i < 2000; i++) stepRun(still, 1 / 120, 800);
+  assert.equal(still.state, 'over');
+});
+
+test('City Courier: all five tours can be completed', () => {
+  for (const width of [300, 480, 800]) for (let tour = 0; tour < TOURS; tour++) {
+    let n = 7 + tour; const rng = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+    const d = newDrive(tour, 'running');
+    for (let i = 0; i < 120 * 60 && d.state === 'running'; i++) {
+      const g = d.goods.find((x) => x.x + 24 > VAN.x);
+      const clear = !d.cars.some((c) => c.x < VAN.x + VAN.w && c.x + CAR_W > VAN.x);
+      if (g && clear && i % 10 === 0 && g.lane !== d.lane) steer(d, g.lane > d.lane ? 1 : -1);
+      stepDrive(d, 1 / 120, width, rng);
+    }
+    assert.equal(d.state, tour === TOURS - 1 ? 'won' : 'cleared', `width ${width}, tour ${tour + 1}, parcels ${d.parcels}, lives ${d.lives}`);
+    assert.equal(d.lives, 3);
+    assert.equal(d.found, tour >= 2);
+  }
+});
+
+test('discount codes: one per address, not guessable without the secret', async () => {
+  const a = await discountCode('Ana@Example.ch ', 's1');
+  assert.match(a, /^MIRAKA10-[A-Z2-9]{8}$/);
+  assert.equal(a, await discountCode('ana@example.ch', 's1'));
+  assert.notEqual(a, await discountCode('ana@example.ch', 's2'));
+  assert.notEqual(a, await discountCode('ben@example.ch', 's1'));
 });

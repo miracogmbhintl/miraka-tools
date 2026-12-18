@@ -1,0 +1,45 @@
+---
+// The header of miraka.ch, rebuilt with the same links and spacing. Change it here when the Webflow navigation changes.
+import { baseUrl } from '../../lib/base-url';
+import { localHref, translator, type Lang } from '../../lib/i18n';
+import { LOGO, SITE } from '../../lib/site';
+
+interface Props { lang: Lang; path: string; switcher: boolean }
+const { lang, path, switcher } = Astro.props;
+const t = translator(lang);
+const other = lang === 'de' ? 'en' : 'de';
+const main = [['Services', '/services'], ['Events', '/event'], ['About', '/about'], ['News', '/news'], ['Projekte', '/projects']];
+const maps = 'https://maps.app.goo.gl/rARUt7ZEKZZHFUdP6', portal = 'https://portal.miraka.ch/miraka-co-portal', group = 'https://www.mirakatecgroup.com';
+---
+
+<header class="ms-header" id="top">
+  <a class="ms-logo" href={`${SITE}/`} aria-label="Miraka & Co."><img src={LOGO} alt="Miraka & Co." /></a>
+  <button class="ms-menu-btn" type="button" aria-expanded="false" aria-controls="ms-nav">
+    <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><path d="M0 1h26M0 9h26" stroke="currentColor" stroke-width="2" /></svg>
+    <span data-open={t('Close')}>{t('Menu')}</span>
+  </button>
+  <nav class="ms-nav" id="ms-nav" aria-label="Miraka & Co.">
+    <ul>{main.map(([name, href]) => <li><a href={SITE + href}>{name}</a></li>)}</ul>
+    <ul>
+      <li><a href={group}>Mirakatec Group</a></li>
+      <li><a href={portal}>Client Portal</a></li>
+      <li><a href={`${SITE}/mirakamag/home`}>Miraka<em>Mag</em></a></li>
+      <li><a href={`${SITE}/blog`}>Blog</a></li>
+    </ul>
+    <ul>
+      <li class="ms-places"><a href={maps}>Basel, Switzerland<br />New York, NY, USA</a></li>
+      <li><a href={`${SITE}/contact`}>Contact</a></li>
+      {switcher && <li><a class="mk-lang" href={`${baseUrl}${localHref(path, other)}`} lang={other} hreflang={other}>{other === 'de' ? 'Deutsch' : 'English'}</a></li>}
+    </ul>
+  </nav>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.ms-menu-btn')!, label = btn.querySelector('span')!;
+  const toggle = (open: boolean) => {
+    if (open === (btn.getAttribute('aria-expanded') === 'true')) return;
+    btn.setAttribute('aria-expanded', String(open));
+    [label.textContent, label.dataset.open] = [label.dataset.open!, label.textContent!];
+  };
+  btn.addEventListener('click', () => toggle(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { toggle(false); btn.focus(); } });
+</script>
