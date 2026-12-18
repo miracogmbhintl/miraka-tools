@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/inter';
 import '@fontsource-variable/inter-tight';
 import '../styles/global.css';
 import Analytics from './analytics.astro';
@@ -40,7 +41,7 @@ const other = lang === 'de' ? 'en' : 'de';
     <meta property="og:url" content={abs(path)} />
     <meta property="og:image" content={abs('/og.png')} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#F37021" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -51,7 +52,7 @@ const other = lang === 'de' ? 'en' : 'de';
     {focus ? (
       <>
         <a class="mk-back" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Back to all tools')}>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
         </a>
         <div class="mk-bar" id="top">
           <img src={LOGO} alt="Miraka & Co." />

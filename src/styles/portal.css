@@ -1,0 +1,145 @@
+/* Look of the Miraka & Co. portal. Values come from PortalPageTop.tsx and mco-portal-ui.css of the portal project. */
+:root {
+  --mk-ground: #fafafa; --mk-surface: #ffffff; --mk-ink: #0f1115; --mk-text: #111827; --mk-frame: #e5e7eb; --mk-muted: #6b7280; --mk-line: #e5e7eb;
+  --mk-orange: #0f1115; --mk-orange-soft: #fafafa; --mk-good: #166534; --mk-bad: #b91c1c; --mk-warn: #92400e;
+  --mk-frame-width: 1px; --mk-r-frame: 20px; --mk-r-panel: 20px; --mk-r-control: 14px; --mk-edge: 28px; --mk-shadow: 0 1px 2px rgb(15 17 21 / 0.04);
+  --mk-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter Variable', Inter, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+}
+@media (max-width: 640px) { :root { --mk-edge: 16px; --mk-frame-width: 1px; --mk-r-frame: 18px; --mk-r-panel: 18px; } }
+
+body { background: #fff; color: var(--mk-text); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.mk-page, .mk-page :where(h1, h2, h3, p, button, input, select, textarea, label, span, a, div, li, dt, dd, strong, b, legend), .mk-bar, .mk-bar a { font-family: var(--mk-font); }
+.mk-page .mk-google, .mk-page .mk-google * { font-family: Arial, sans-serif; }
+.mk-page .mk-code, .mk-page .mk-pre, .mk-page .mk-links code { font-family: var(--mk-code); }
+:focus-visible { outline: 2px solid var(--mk-ink); outline-offset: 2px; }
+
+/* Header of a tool, like the detail header of a client */
+.mk-title { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; max-width: none; margin: 0 0 16px; padding: 22px; background: #fff; border: 1px solid var(--mk-line); border-radius: 20px; box-shadow: var(--mk-shadow); }
+html[data-focus] .mk-title { margin-top: 0; padding-right: 22px; }
+.mk-title h1 { margin-top: 9px; font-size: clamp(25px, 3vw, 34px); line-height: 1.06; font-weight: 880; letter-spacing: -0.045em; }
+.mk-title p { margin-top: 8px; font-size: 14px; }
+.mk-avatar { width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid var(--mk-line); border-radius: 19px; background: #fafafa; }
+.mk-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: 1px solid var(--mk-line); border-radius: 999px; background: #fafafa; color: var(--mk-muted); font-size: 12px; font-weight: 760; }
+.mk-icon-box { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--mk-line); border-radius: 13px; background: #fafafa; color: var(--mk-ink); }
+
+/* The back strip looks like the collapsed sidebar of the portal */
+.mk-back { width: 80px; background: #fff; border-right: 1px solid var(--mk-line); color: var(--mk-ink); }
+.mk-back:hover { background: #f7f7f7; color: var(--mk-ink); }
+.mk-bar { align-items: center; justify-content: space-between; min-height: 64px; padding: 0; margin: 0 var(--mk-edge) 0 108px; }
+.mk-bar img { display: block; height: 16px; }
+.mk-bar .mk-lang { font-size: 13px; font-weight: 760; color: var(--mk-muted); }
+.mk-bar .mk-lang:hover { color: var(--mk-ink); }
+html[data-focus] .mk-page, html[data-focus] .ms-footer { margin-left: 108px; }
+html[data-focus] .mk-page { max-width: 1480px; }
+@media (max-width: 768px) {
+  .mk-back { width: 56px; background: none; border: 0; }
+  .mk-bar { margin: 0; padding: 0 var(--mk-edge) 0 56px; min-height: 56px; background: #fff; border-bottom: 1px solid var(--mk-line); }
+  html[data-focus] .mk-page { margin-left: 0; }
+  html[data-focus] .ms-footer { margin-left: var(--mk-edge); }
+  html[data-focus] .mk-title { margin-top: 16px; padding: 18px; gap: 14px; }
+  .mk-title { align-items: start; }
+  .mk-avatar { width: 48px; height: 48px; border-radius: 15px; }
+}
+
+/* Surfaces */
+.mk-bench { gap: 16px; }
+.mk-controls, .mk-result, .mk-report, .mk-report-cols { gap: 16px; }
+.mk-panel, .mk-stage { box-shadow: var(--mk-shadow); }
+.mk-panel h2 { font-size: 16px; font-weight: 830; letter-spacing: -0.02em; }
+.mk-field > label, .mk-attached legend { font-size: 12px; font-weight: 760; }
+.mk-hint { font-size: 12.5px; font-weight: 520; }
+.mk-error { font-size: 13px; font-weight: 680; }
+.mk-notice { padding: 14px 16px; border: 1px solid var(--mk-line); background: #fafafa; font-size: 13px; }
+.mk-checker { background: repeating-conic-gradient(#f0f1f3 0 25%, #fff 0 50%) 0 0 / 22px 22px; }
+
+/* Controls */
+.mk-input { min-height: 48px; padding: 0 14px; font-size: 14px; font-weight: 560; border-color: var(--mk-line); color: var(--mk-text); }
+textarea.mk-input { padding: 13px 14px; border-radius: 16px; line-height: 1.55; }
+.mk-input::placeholder { color: #7b828e; }
+.mk-input:focus { outline: none; border-color: var(--mk-ink); box-shadow: 0 0 0 3px rgb(15 17 21 / 0.08); }
+@media (max-width: 768px) { .mk-input { font-size: 16px; } }
+.mk-btn, .mk-urlform .mk-btn, .mk-card-hero .mk-btn { min-height: 48px; padding: 0 16px; font-size: 14px; font-weight: 760; border-width: 1px; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
+.mk-urlform .mk-input, .mk-card-hero .mk-input { min-height: 48px; border: 1px solid var(--mk-line); }
+.mk-btn:hover:not(:disabled), .mk-card-hero .mk-btn:hover { background: #1a1d22; border-color: #1a1d22; color: #fff; transform: translateY(-1px); }
+.mk-btn-quiet, .mk-verdict .mk-btn:not(.mk-btn-go), .mk-result .mk-btn-go { background: #fff; border-color: var(--mk-line); color: var(--mk-text); }
+.mk-btn-quiet:hover:not(:disabled), .mk-verdict .mk-btn:not(.mk-btn-go):hover, .mk-result .mk-btn-go:hover:not(:disabled) { background: #fafafa; border-color: #d1d5db; color: var(--mk-text); }
+.mk-btn:disabled, .mk-btn-quiet:disabled { background: #f3f4f6; border-color: #f3f4f6; color: #6b7280; }
+.mk-btn-small { min-height: 37px; padding: 0 12px; font-size: 12px; border-radius: 11px; }
+.mk-btn-go { color: #fff; }
+.mk-segmented { gap: 8px; padding: 0; background: none; }
+.mk-segmented button { min-height: 44px; border: 1px solid var(--mk-line); border-radius: 14px; background: #fff; font-size: 13px; font-weight: 760; color: var(--mk-text); }
+.mk-segmented button:hover { background: #fafafa; }
+.mk-segmented button[aria-pressed='true'] { background: var(--mk-ink); border-color: var(--mk-ink); color: #fff; }
+.mk-check { font-size: 13.5px; font-weight: 600; }
+.mk-swatch-btn { width: 48px; height: 48px; border-color: var(--mk-line); }
+.mk-drop { background: #fff; }
+.mk-drop:hover, .mk-drop.is-over { background: #fafafa; }
+.mk-drop strong { font-size: 16px; font-weight: 820; }
+.mk-drop.is-compact { border: 1px dashed #d1d5db; background: #fafafa; }
+.mk-pre { border: 1px solid var(--mk-line); font-size: 12.5px; }
+.mk-prompt { border: 0; }
+.mk-editor { border-color: var(--mk-line); }
+.mk-preview-wrap { background: #f3f4f6; }
+.mk-link { font-weight: 700; }
+
+/* Home */
+.mk-section { margin-top: 34px; }
+.mk-section:first-of-type { margin-top: 48px; }
+.mk-section > h2 { font-size: 17px; font-weight: 840; letter-spacing: -0.025em; margin-bottom: 14px; }
+.mk-cards { gap: 16px; }
+.mk-card { min-height: 196px; padding: 20px; gap: 0; box-shadow: var(--mk-shadow); transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
+a.mk-card:hover { background: #fafafa; border-color: #d1d5db; transform: translateY(-1px); }
+.mk-card h3, .mk-card-hero h3 { margin-top: 16px; font-size: 16px; line-height: 1.25; font-weight: 820; letter-spacing: -0.02em; }
+.mk-card p, .mk-card-hero p { margin: 6px 0 16px; max-width: 62ch; color: var(--mk-muted); font-size: 13px; font-weight: 520; line-height: 1.5; }
+.mk-card-hero { background: #fff; }
+.mk-open { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 37px; padding: 0 12px; border: 1px solid var(--mk-line); border-radius: 11px; background: #fff; font-size: 12px; font-weight: 760; }
+.mk-card-hint { border: 1px dashed #d1d5db; background: #fafafa; box-shadow: none; }
+.mk-card-hint .mk-icon-box { background: #fff; }
+
+/* Results */
+.mk-score { gap: 34px; font-size: 13px; font-weight: 700; color: var(--mk-muted); }
+.mk-score b { margin-bottom: 8px; font-size: 26px; line-height: 1; font-weight: 820; letter-spacing: -0.04em; color: var(--mk-text); }
+.mk-verdict { padding: 22px; }
+.mk-verdict h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 860; letter-spacing: -0.04em; }
+.mk-tally { gap: 4px; height: 7px; }
+.mk-tally i { border-radius: 999px; background: var(--mk-good); }
+.mk-tally i.warn { background: #d97706; }
+.mk-total { background: #fafafa; color: var(--mk-text); border-top: 1px solid var(--mk-line); }
+.mk-total strong { font-size: 22px; font-weight: 820; }
+.mk-facts dt { color: var(--mk-muted); font-size: 12px; font-weight: 760; }
+.mk-hero-swatch { font-weight: 860; }
+.mk-steps li { border: 1px solid var(--mk-line); border-radius: 12px; background: #fff; font-size: 13px; font-weight: 720; }
+.mk-steps li[aria-current] { background: var(--mk-ink); border-color: var(--mk-ink); color: #fff; }
+.mk-ttt { gap: 1px; background: #d1d5db; }
+.mk-ttt button { font-weight: 860; }
+.mk-snake { background: #f3f4f6; }
+.mk-snake > .food { background: #f37021; }
+.mk-over strong { font-size: 22px; font-weight: 860; letter-spacing: -0.035em; }
+
+/* Request form and dialog */
+.mk-handover { margin-top: 16px; padding: 22px; background: #fff; color: var(--mk-text); border: 1px solid var(--mk-line); box-shadow: var(--mk-shadow); gap: 16px; }
+.mk-handover h2 { font-size: 20px; font-weight: 850; letter-spacing: -0.035em; }
+.mk-handover h2 + p { margin-top: 6px; color: var(--mk-muted); font-size: 13.5px; max-width: 76ch; }
+.mk-handover .mk-btn { background: var(--mk-ink); border-color: var(--mk-ink); color: #fff; }
+.mk-handover .mk-btn:hover:not(:disabled) { background: #1a1d22; border-color: #1a1d22; color: #fff; }
+.mk-handover .mk-btn-quiet { background: #fff; border-color: var(--mk-line); color: var(--mk-text); }
+.mk-handover .mk-btn-quiet:hover:not(:disabled) { background: #fafafa; border-color: #d1d5db; color: var(--mk-text); }
+.mk-handover .mk-error { color: var(--mk-bad); }
+.mk-handover .mk-hint { color: var(--mk-muted); }
+.mk-attached { border-color: var(--mk-line); background: #fafafa; border-radius: 16px; }
+.mk-sent { font-size: 14px; font-weight: 760; }
+.mk-booking iframe { border: 1px solid var(--mk-line); border-radius: 20px; }
+.mk-bonus { padding: 22px; box-shadow: 0 24px 80px rgb(15 17 21 / 0.18); }
+.mk-bonus::backdrop { background: rgb(15 17 21 / 0.34); backdrop-filter: blur(4px); }
+.mk-bonus h2 { font-size: 22px; font-weight: 850; }
+.mk-bonus h3 { font-size: 16px; font-weight: 820; }
+.mk-bonus-cols { margin: 18px 0; }
+.mk-bonus-cols section, .mk-bonus-cols section:first-child { background: #fff; border: 1px solid var(--mk-line); border-radius: 18px; }
+.mk-bonus section:first-child .mk-hint { color: var(--mk-muted); }
+.mk-bonus section:first-child .mk-error { color: var(--mk-bad); }
+.mk-bonus section:first-child .mk-btn:hover:not(:disabled) { background: #1a1d22; border-color: #1a1d22; }
+.mk-bonus section:first-child .mk-btn-quiet, .mk-bonus section:first-child .mk-btn-quiet:hover:not(:disabled) { background: #fff; border-color: var(--mk-line); color: var(--mk-text); }
+
+/* Header and footer of miraka.ch keep their own font, only the hover follows */
+.ms-header a:hover, .ms-footer a:hover { color: var(--mk-muted); }
+@media (max-width: 640px) { .mk-handover .mk-row, .mk-bonus .mk-row { grid-template-columns: minmax(0, 1fr); } }

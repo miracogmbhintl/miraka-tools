@@ -700,4 +700,6 @@ export const de: Record<string, string> = {
   "Hidden bonus from {game}": "Versteckter Bonus aus {game}",
   "We only use your address to arrange the call. The calendar comes from Calendly.": "Wir nutzen Ihre Adresse nur für die Terminabsprache. Der Kalender stammt von Calendly.",
   "The calendar is not available right now.": "Der Kalender ist gerade nicht verfügbar.",
+  "Open": "Öffnen",
+  "Play": "Spielen",
 };
