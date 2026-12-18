@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, FileText } from 'lucide-react';
 import { baseUrl } from '../lib/base-url';
-import { queryParam, toWebUrl } from '../lib/browser';
-import { handover } from '../lib/handover';
-import { buildReport, reportText } from '../lib/report';
+import { queryParam, store, toWebUrl } from '../lib/browser';
+import { openRequest, results } from '../lib/results';
+import { buildReport, reportSections } from '../lib/report';
 import type { AnalyzeResponse, Finding } from '../lib/audit-types';
 import { CopyButton, Panel, Stage } from './kit';
 import { lang, localHref, t } from '../lib/i18n';
@@ -20,7 +20,7 @@ export default function WebsiteIntelligenceTool() {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<AnalyzeResponse | null>(null);
+  const [result, setResult] = useState<AnalyzeResponse | null>(() => (queryParam('url') || !results.get()['/analysis'] ? null : store.get<AnalyzeResponse | null>('last-check', null)));
   const run = useRef(0);
 
   const check = async (input: string) => {
@@ -33,7 +33,7 @@ export default function WebsiteIntelligenceTool() {
       const data = (await res.json().catch(() => null)) as (AnalyzeResponse & { error?: string }) | null;
       if (id !== run.current) return;
       if (!res.ok || !data) setError(data?.error ?? t('The check failed. Try again in a moment.'));
-      else { setResult(data); handover.set({ label: t('Attach this website report'), text: reportText(data) }); }
+      else { setResult(data); store.set('last-check', data); results.save('/analysis', { tool: t('Website Intelligence'), subject: data.page.url, sections: reportSections(data) }); }
     } catch {
       if (id === run.current) setError(t('No connection to the server. Check your internet connection and try again.'));
     }
@@ -42,7 +42,7 @@ export default function WebsiteIntelligenceTool() {
 
   useEffect(() => {
     const given = queryParam('url');
-    if (given) { setUrl(given); void check(given); }
+    if (given) { setUrl(given); void check(given); } else if (result) setUrl(result.page.url);
   }, []);
 
   const openReport = () => {
@@ -82,10 +82,12 @@ function Report({ data, onPrint }: { data: AnalyzeResponse; onPrint: () => void 
       <Stage className="mk-verdict">
         <div>
           <h2>{new URL(page.url).hostname.replace(/^www\./, '')}</h2>
+          <p className="mk-hint">{t('Checked on {date}. Saved in this browser.', { date: new Date(data.checkedAt).toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) })}</p>
           <p style={{ fontSize: 18, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: passed, max: findings.length })}{' '}{passed === findings.length ? t('Nothing to fix.') : t('Start with: {name}.', { name: sorted[0].label })}</p>
         </div>
         <div className="mk-tally" aria-hidden>{[...sorted].reverse().map((f) => <i key={f.id} className={f.status} />)}</div>
         <div className="mk-actions" style={{ justifyContent: 'flex-start' }}>
+          <button type="button" className="mk-btn mk-btn-go" style={{ flex: '0 1 auto' }} onClick={openRequest}>{t('Create a free request')}</button>
           <button type="button" className="mk-btn" style={{ flex: '0 1 auto' }} onClick={onPrint}><FileText size={18} />{t('Save report as PDF')}</button>
           <a className="mk-btn mk-btn-quiet" style={{ flex: '0 1 auto' }} href={`${baseUrl}${localHref('/seo-setup')}?url=${encodeURIComponent(page.url)}`}>{t('Fix it with your own AI')}</a>
         </div>

@@ -1,5 +1,6 @@
 import { lang, t } from './i18n';
 import type { AnalyzeResponse, Finding } from './audit-types';
+import type { Section } from './results';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const rows = (items: string[][]) => items.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
@@ -29,9 +30,17 @@ ${table('Measured checks', [['Check', 22], ['Result', 10], ['Found', 36], ['What
 <p><b>${esc(t('Liability.'))}</b> ${esc(t('Miraka & Co GmbH is not liable for damages arising from use or interpretation of this document.'))}</p></footer></body></html>`;
 }
 
-/** Short plain-text version for the request form. */
-export const reportText = ({ page, findings, analysis }: AnalyzeResponse): string => [
-  page.url,
-  ...findings.filter((f) => f.status !== 'pass').map((f) => `- ${f.label}: ${f.found}`),
-  ...(analysis?.nextMoves.map((m) => `* ${m.title} (${m.priority})`) ?? []),
-].join('\n');
+/** The same content for the PDF of a request. */
+export const reportSections = ({ findings, analysis }: AnalyzeResponse): Section[] => {
+  const rank = { fail: 0, warn: 1, pass: 2 };
+  return [
+    ...(analysis ? [
+      { title: t('At a glance'), rows: analysis.snapshot.map((s) => [t(s.label), s.value]) },
+      { title: t('Next moves'), rows: analysis.nextMoves.map((m) => [`${m.title} (${t(m.priority)})`, m.description]) },
+      { title: t('What holds the page back'), rows: analysis.weaknesses.map((s) => [s, '']) },
+      { title: t('What works'), rows: analysis.strengths.map((s) => [s, '']) },
+    ] : []),
+    { title: t('Measured checks'), rows: [...findings].sort((a, b) => rank[a.status] - rank[b.status]).map((f) => [`${f.label} (${t(RESULT[f.status])})`, [f.found, f.fix].filter(Boolean).join('\n')]) },
+    ...(analysis?.textSuggestions.length ? [{ title: t('Text suggestions'), rows: analysis.textSuggestions.map((x) => [x.location, `${t('Now:')} ${x.currentText}\n${t('Suggested:')} ${x.suggestedText}`]) }] : []),
+  ] as Section[];
+};

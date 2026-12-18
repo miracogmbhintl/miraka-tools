@@ -305,3 +305,15 @@ a.mk-card:hover { background: var(--mk-orange-soft); }
 .mk-bonus section:first-child .mk-btn:hover:not(:disabled) { background: #fff; border-color: var(--mk-ink); }
 .mk-bonus section:first-child .mk-btn-quiet { border-color: var(--mk-ink); }
 @media (max-width: 640px) { .mk-bonus-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* Free request and appointment */
+.mk-btn-go { background: var(--mk-orange); border-color: var(--mk-orange); color: var(--mk-ink); }
+.mk-btn-go:hover:not(:disabled) { background: var(--mk-ink); border-color: var(--mk-ink); color: #fff; }
+.mk-handover { scroll-margin-top: 64px; }
+.mk-attached { display: grid; gap: 10px; padding: 16px; border: 1px solid #6b6869; border-radius: var(--mk-r-control); min-width: 0; }
+.mk-attached legend { padding: 0 6px; font-weight: 650; font-size: 14px; }
+.mk-attached span { overflow-wrap: anywhere; }
+.mk-handover .mk-hint { color: #c9c7c8; }
+.mk-booking { display: grid; gap: 12px; }
+.mk-booking iframe { width: 100%; height: 720px; border: 0; border-radius: var(--mk-r-control); background: #fff; }
+@media (max-width: 640px) { .mk-booking iframe { height: 980px; } }

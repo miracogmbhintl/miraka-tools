@@ -4,6 +4,7 @@ import { baseUrl } from '../lib/base-url';
 import { queryParam, toWebUrl } from '../lib/browser';
 import type { AnalyzeResponse } from '../lib/audit-types';
 import { buildSeoPrompt, chatLanguages, platforms, seoTasks } from '../lib/seo-prompt';
+import { results } from '../lib/results';
 import { Field, Panel, TextField, Workbench } from './kit';
 import { PromptIntro, PromptResult } from './PromptHelperTool';
 import { lang, t } from '../lib/i18n';
@@ -14,7 +15,7 @@ export default function SeoSetupTool() {
   const [checked, setChecked] = useState<AnalyzeResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const set = (k: keyof typeof v) => (x: string) => setV((o) => ({ ...o, [k]: x }));
+  const set = (k: keyof typeof v) => (x: string) => { setTouched(true); setV((o) => ({ ...o, [k]: x })); };
 
   const load = async (input: string) => {
     const target = toWebUrl(input);
@@ -30,7 +31,18 @@ export default function SeoSetupTool() {
   };
   useEffect(() => { const u = queryParam('url'); if (u) { set('url')(u); void load(u); } }, []);
 
-  const toggle = (id: string) => setTasks((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    if (!touched && !checked) return;
+    const wait = setTimeout(() => results.save('/seo-setup', { tool: t('SEO Setup Helper'), subject: v.business || v.url, sections: [
+      { title: t('Your business'), rows: ([[t('Business name'), v.business], [t('Website'), v.url], [t('What you offer'), v.offer], [t('Area you serve'), v.area], [t('Website system'), t(v.platform)]] as [string, string][]).filter(([, x]) => x) },
+      { title: t('What you need help with'), rows: seoTasks.filter((x) => tasks.includes(x.id)).map((x) => [t(x.name), '']) },
+      { title: t('Measured checks'), rows: (checked?.findings ?? []).filter((f) => f.status !== 'pass').map((f) => [f.label, [f.found, f.fix].filter(Boolean).join('\n')]) },
+    ] }), 400);
+    return () => clearTimeout(wait);
+  }, [v, tasks, checked, touched]);
+
+  const toggle = (id: string) => { setTouched(true); setTasks((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id])); };
   const prompt = tasks.length ? buildSeoPrompt({ ...v, tasks, page: checked?.page, findings: checked?.findings }) : '';
   const open = checked?.findings.filter((f) => f.status !== 'pass').length ?? 0;
   const select = (k: 'platform' | 'language', label: string, options: string[]) => (
@@ -60,7 +72,7 @@ export default function SeoSetupTool() {
       }
     >
       <PromptIntro />
-      <PromptResult prompt={prompt} filename="seo-setup-prompt.txt" />
+      <PromptResult prompt={prompt} filename="seo-setup-prompt.txt" onUse={() => setTouched(true)} />
       <p className="mk-hint">{t('Check what your AI writes before you publish it, above all names, prices and addresses.')}</p>
     </Workbench>
   );

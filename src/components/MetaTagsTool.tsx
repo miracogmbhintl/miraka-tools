@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { baseUrl } from '../lib/base-url';
 import { queryParam, toWebUrl } from '../lib/browser';
 import type { AnalyzeResponse } from '../lib/audit-types';
+import { openRequest, results } from '../lib/results';
 import { CopyButton, Field, Panel, Stage, TextField, Workbench } from './kit';
 import { lang, t } from '../lib/i18n';
 
@@ -58,6 +59,15 @@ export default function MetaTagsTool() {
     `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
   ].filter(Boolean).join('\n');
 
+  useEffect(() => {
+    if (!v.title && !v.description) return;
+    const wait = setTimeout(() => results.save('/meta-tags', { tool: t('Search and Social Preview'), subject: url?.href ?? '', sections: [
+      { title: t('Meta tags'), rows: [[t('Title'), v.title], [t('Description'), v.description], [t('Image address'), v.image], [t('Site name'), v.site]].map(([a, b]) => [a, b || t('empty')]) },
+      { title: t('On Google'), rows: [[t('Title'), title.over ? t('{n} characters. Google will probably cut this off.', { n: v.title.length }) : t('OK')], [t('Description'), desc.over ? t('{n} characters. Google will probably cut this off.', { n: v.description.length }) : t('OK')]] },
+    ] }), 500);
+    return () => clearTimeout(wait);
+  }, [v]);
+
   return (
     <Workbench
       controls={
@@ -84,6 +94,7 @@ export default function MetaTagsTool() {
       <Panel title={t('Meta tags')} action={<CopyButton text={tags} label={t('Copy tags')} className="mk-btn mk-btn-small" />}>
         <pre className="mk-pre" tabIndex={0}>{tags}</pre><p className="mk-hint">{t('Paste them into the head of your page.')}</p>
       </Panel>
+      <div><button type="button" className="mk-btn mk-btn-go" onClick={openRequest}>{t('Create a free request')}</button></div>
     </Workbench>
   );
 }

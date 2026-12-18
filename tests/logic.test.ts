@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { cleanRequest, newRef, REF } from '../src/lib/request.ts';
+import { buildRequestPdf } from '../src/lib/request-pdf.ts';
 import { CAR_W, jump, newDrive, newRun, RUNNER, runSpeed, steer, stepDrive, stepRun, TOURS, VAN } from '../src/lib/arcade.ts';
 import { discountCode } from '../src/lib/bonus.ts';
 import { buildScale, contrast, extractPalette, hexToOklch, normalizeHex, oklchToHex, rgbToHsl, hexToRgb } from '../src/lib/color.ts';
@@ -207,4 +209,16 @@ test('discount codes: one per address, not guessable without the secret', async 
   assert.equal(a, await discountCode('ana@example.ch', 's1'));
   assert.notEqual(a, await discountCode('ana@example.ch', 's2'));
   assert.notEqual(a, await discountCode('ben@example.ch', 's1'));
+});
+
+test('request: number, limits and a readable PDF', async () => {
+  const ref = newRef(new Date('2026-12-18T10:00:00Z'));
+  assert.match(ref, REF); assert.ok(ref.startsWith('MT-261218-'));
+  const junk = cleanRequest({ ref: 5, results: [null, { sections: [null, { rows: ['x', ['a'.repeat(999), {}]] }], at: 'nope' }], message: 'a\u0000b' });
+  assert.equal(junk.ref, ''); assert.equal(junk.message, 'a b'); assert.deepEqual(junk.results[0].sections[0].rows, [['a'.repeat(200), '']]);
+  const rows = Array.from({ length: 40 }, (_, i) => [`Prüfpunkt ${i}`, 'Grösse «zu gross» 😀 Petrović → https://example.ch/' + 'x'.repeat(150)]);
+  const r = cleanRequest({ ref, company: 'Müller & Söhne', name: 'Ana Petrović', email: 'a@b.ch', message: 'Zeile 1\nZeile 2', answer: '漢字 ok', results: [{ tool: 'Website-Check', subject: 'https://example.ch/', at: '2026-12-18T10:00:00Z', sections: [{ title: 'Messwerte', rows }] }] });
+  const pdf = await buildRequestPdf(r, (s) => s, 'de-CH');
+  assert.equal(new TextDecoder().decode(pdf.slice(0, 5)), '%PDF-');
+  assert.ok(pdf.length < 100_000);
 });

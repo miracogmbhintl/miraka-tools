@@ -57,5 +57,17 @@ Wer ihn findet, wählt zwischen 10% Rabatt und einem kostenlosen Gespräch. Der 
 | Stadtkurier | ab Tour 3 liegt ein türkises Paket auf der Strasse, oder alle fünf Touren geschafft |
 
 - **Rabattcode:** `POST /api/bonus` schickt ihn per E-Mail an die Person und an `CONTACT_TO`. Pro E-Mail-Adresse gibt es immer denselben Code. Er wird mit `RESEND_API_KEY` berechnet: Wird der Schlüssel ersetzt, ändern sich die Codes, deshalb gilt die E-Mail an Miraka als Beleg. Eingelöste Codes werden nicht automatisch gesperrt.
-- **Gespräch:** In `src/lib/bonus.ts` den Buchungslink bei `BOOKING_URL` eintragen. Solange er leer ist, hinterlassen Besucher ihre E-Mail-Adresse und Miraka schlägt einen Termin vor.
+- **Gespräch:** Nach der E-Mail-Adresse erscheint derselbe Calendly-Kalender wie bei der Anfrage.
 - Ohne `RESEND_API_KEY` und `CONTACT_FROM` öffnet sich stattdessen eine vorbereitete E-Mail.
+
+## Kostenlose Anfrage mit PDF und Termin
+
+Gilt für Website-Check, Google- und Social-Vorschau und alle KI-Assistenten. Die übrigen Tools behalten das einfache Anfrageformular.
+
+1. Resultate werden 30 Tage im Browser der Besucher gespeichert (`src/lib/results.ts`). An Miraka geht erst etwas, wenn jemand absendet.
+2. «Kostenlose Anfrage erstellen» fragt Firma, Name und E-Mail ab und listet die gespeicherten Resultate auf.
+3. `POST /api/request` erstellt daraus ein PDF und schickt es an `CONTACT_TO`. Jede Anfrage hat eine Nummer wie `MT-261218-K7QF`.
+4. Danach erscheint der Calendly-Kalender. Anfragenummer, Firma und Website werden in die Fragen 1 und 4 des Termins eingesetzt. Wird die Reihenfolge der Fragen in Calendly geändert, `a1` und `a4` in `src/components/Booking.tsx` anpassen.
+5. Nach der Buchung kommt eine zweite E-Mail mit demselben Betreff und dem PDF.
+
+Die Terminart steht in `src/lib/bonus.ts` (`BOOKING_URL`) und muss in Calendly aktiv sein. Ist sie es nicht, sehen Besucher den Hinweis, dass Miraka einen Termin vorschlägt.

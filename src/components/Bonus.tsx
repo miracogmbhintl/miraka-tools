@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { baseUrl } from '../lib/base-url';
 import { getBrand } from '../lib/brand';
 import { store } from '../lib/browser';
-import { BOOKING_URL } from '../lib/bonus';
 import { lang, t } from '../lib/i18n';
+import { Booking } from './Booking';
 import { Panel, TextField } from './kit';
 
 /** The hidden bonus. It is shared by all games: once found, it stays available in every game. */
@@ -15,7 +15,7 @@ export function useBonus() {
 
 const TEXT = {
   code: { button: 'Send me the code', done: 'The code is on its way to {email}.', failed: 'The code cannot be sent automatically right now. Write to us and we will send it to you.', subject: 'My 10% discount code', body: 'I found the hidden bonus in {game}. Please send me my discount code.', note: 'One code per email address. Unless you tick the box, we only use your address to send it.' },
-  call: { button: 'Request a call', done: 'Thank you. We will suggest a time to {email}.', failed: 'Your request cannot be sent automatically right now. Write to us and we will suggest a time.', subject: 'My free consulting call', body: 'I found the hidden bonus in {game}. Please suggest a time for my free consulting call.', note: 'We only use your address to arrange the call.' },
+  call: { button: 'Choose a time', done: '', failed: 'Your request cannot be sent automatically right now. Write to us and we will suggest a time.', subject: 'My free consulting call', body: 'I found the hidden bonus in {game}. Please suggest a time for my free consulting call.', note: 'We only use your address to arrange the call. The calendar comes from Calendly.' },
 } as const;
 
 function Claim({ kind, game, email, setEmail }: { kind: keyof typeof TEXT; game: string; email: string; setEmail: (v: string) => void }) {
@@ -40,7 +40,7 @@ function Claim({ kind, game, email, setEmail }: { kind: keyof typeof TEXT; game:
   };
   const mailto = `mailto:office@miraka.ch?subject=${encodeURIComponent(t(text.subject))}&body=${encodeURIComponent(t(text.body, { game: t(game) }))}`;
 
-  if (state === 'sent') return <p role="status"><strong>{t(text.done, { email })}</strong></p>;
+  if (state === 'sent') return kind === 'call' ? <Booking email={email} topic={t('Hidden bonus from {game}', { game: t(game) })} /> : <p role="status"><strong>{t(text.done, { email })}</strong></p>;
   return (
     <form onSubmit={send}>
       <TextField label={t('Your email')} type="email" value={email} onChange={setEmail} required maxLength={200} autoComplete="email" />
@@ -72,7 +72,7 @@ export function Bonus({ found, open, setOpen, game }: ReturnType<typeof useBonus
           <section>
             <h3>{t('Free consulting call')}</h3>
             <p>{t('20 minutes with Miraka about your website, your brand or your next idea.')}</p>
-            {BOOKING_URL ? <a className="mk-btn" href={BOOKING_URL} target="_blank" rel="noopener">{t('Choose a time')}</a> : <Claim kind="call" game={game} email={email} setEmail={setEmail} />}
+            <Claim kind="call" game={game} email={email} setEmail={setEmail} />
           </section>
         </div>
         <button type="button" className="mk-btn mk-btn-quiet" onClick={() => setOpen(false)}>{t('Keep playing')}</button>

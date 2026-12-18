@@ -6,7 +6,7 @@ export const office = () => getSecret('CONTACT_TO') || 'office@miraka.ch';
 /** Without both secrets the forms fall back to a prefilled email. */
 export const mailReady = () => !!(getSecret('RESEND_API_KEY') && getSecret('CONTACT_FROM'));
 
-export async function sendMail(mail: { to: string; reply_to?: string; subject: string; text: string }): Promise<boolean> {
+export async function sendMail(mail: { to: string; reply_to?: string; subject: string; text: string; attachments?: { filename: string; content: string }[] }): Promise<boolean> {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST', signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${getSecret('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },

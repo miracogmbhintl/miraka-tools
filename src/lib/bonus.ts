@@ -1,9 +1,8 @@
 /**
- * Booking page for the free call, for example 'https://calendly.com/mirakaandco/beratung'.
- * Empty: visitors leave their email address instead and Miraka suggests a time.
- * (The link used on miraka.ch, calendly.com/mirakaandco/20min, no longer exists at Calendly.)
+ * Calendly event "Free Consultation Call (20 Minutes)". It has to be switched on in Calendly.
+ * While it is off, the forms still send the request and say that Miraka will suggest a time.
  */
-export const BOOKING_URL: string = '';
+export const BOOKING_URL = 'https://calendly.com/mirakaandco/20min';
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // without I, O, 0 and 1
 
