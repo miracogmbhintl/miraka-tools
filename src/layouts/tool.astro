@@ -1,0 +1,14 @@
+---
+import Main from './main.astro';
+import { toolByHref } from '../lib/tools';
+interface Props { href: string }
+const tool = toolByHref(Astro.props.href);
+---
+
+<Main title={`${tool.name} | Miraka Tools`} description={tool.summary}>
+  <div class="mk-title">
+    <h1>{tool.name}</h1>
+    <p>{tool.summary}</p>
+  </div>
+  <slot />
+</Main>

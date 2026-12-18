@@ -1,8 +1,10 @@
 ---
-import MainLayout from '../layouts/main.astro';
-import NotFoundWrapper from '../components/NotFoundWrapper';
+import Main from '../layouts/main.astro';
 ---
 
-<MainLayout>
-  <NotFoundWrapper client:only="react" />
-</MainLayout>
+<Main title="Page not found | Miraka Tools" description="This page does not exist." noindex>
+  <div class="mk-title">
+    <h1>This page does not exist</h1>
+    <p>The address may have changed. Every tool is listed on the <a class="mk-link" href="/">home page</a>.</p>
+  </div>
+</Main>

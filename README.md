@@ -1,48 +1,33 @@
-# Astro Starter Kit: Basics
+# Miraka Tools
+
+Elf Werkzeuge für Web, Design und Marketing. Astro, React und Cloudflare Workers. Designregeln: [DESIGN.md](DESIGN.md).
+
+## Lokal starten
 
 ```sh
-npm create astro@latest -- --template basics
+npm ci
+cp env.template .env   # OPENAI_API_KEY eintragen, optional
+npm run dev            # http://localhost:3000
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/basics)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/basics/devcontainer.json)
+Ohne OpenAI-Schlüssel läuft alles ausser der schriftlichen Einschätzung in Website Intelligence.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Prüfen
 
-![just-the-basics](https://github.com/withastro/astro/assets/2244813/a0a5533c-a856-4198-8470-2d67b1d7c554)
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run check   # Typprüfung
+npm test        # Logiktests
+npm run build
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Veröffentlichen
 
-## 🧞 Commands
+Einmalig den Schlüssel online hinterlegen: `npx wrangler secret put OPENAI_API_KEY`. Danach `bash .wrangler-deploy.sh`.
 
-All commands are run from the root of the project, from a terminal:
+Der Worker heisst in `wrangler.jsonc` weiterhin `astro`. Wer den Namen ändert, legt bei Cloudflare einen neuen Worker an.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Sicherheit
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- Schlüssel nie über `import.meta.env` lesen: Das schreibt sie in den Build. Immer `getSecret()` aus `astro:env/server` verwenden.
+- Keine gebauten Pakete und keine Tokens einchecken.
+- Website-Prüfungen sind auf 10 pro Minute und Besucher begrenzt (`ratelimits` in `wrangler.jsonc`).

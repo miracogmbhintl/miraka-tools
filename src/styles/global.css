@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "../../generated/webflow.css";
 @import "tw-animate-css";
-@import "./tools.css";
+@import "./miraka.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -53,9 +53,9 @@
    Replace all Montserrat with Inter Tight
    =============================== */
 :root {
-  --body-font: 'Inter Tight', sans-serif;
-  --heading-font: 'Inter Tight', sans-serif;
-  --button-font: 'Inter Tight', sans-serif;
+  --body-font: 'Inter Tight Variable', 'Inter Tight', Arial, sans-serif;
+  --heading-font: 'Inter Tight Variable', 'Inter Tight', Arial, sans-serif;
+  --button-font: 'Inter Tight Variable', 'Inter Tight', Arial, sans-serif;
   --radius: var(--_apps---sizes--radius);
   --background: var(--_apps---colors--background);
   --foreground: var(--_apps---colors--foreground);

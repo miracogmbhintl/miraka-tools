@@ -27,3 +27,8 @@ pnpm-debug.log*
 .wrangler
 .dev.vars*
 lost+found/
+
+# builds and secrets never belong in the repo
+*.zip
+*-base64.txt
+.env.*

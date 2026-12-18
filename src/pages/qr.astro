@@ -1,8 +1,8 @@
 ---
-import MainLayout from '../layouts/main.astro';
+import Tool from '../layouts/tool.astro';
 import QRCodeTool from '../components/QRCodeTool';
 ---
 
-<MainLayout>
+<Tool href="/qr">
   <QRCodeTool client:only="react" />
-</MainLayout>
+</Tool>

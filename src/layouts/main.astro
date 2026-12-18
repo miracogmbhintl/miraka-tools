@@ -1,55 +1,62 @@
-
-
-
 ---
-import '../../generated/fonts.css';
-import '../site-components/global.css';
+import '@fontsource-variable/inter-tight';
 import '../styles/global.css';
+import Analytics from './analytics.astro';
+import { baseUrl } from '../lib/base-url';
+import { tools } from '../lib/tools';
 
-const { pageClass = '' } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(path, Astro.url.origin).href;
 ---
 
-<html lang="en" class={pageClass}>
-<head>
-<meta charset="utf-8" />
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q7NQZ4HTYJ"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-Q7NQZ4HTYJ', {
-    'send_page_view': true,
-    'page_title': document.title,
-    'page_location': window.location.href,
-    'page_path': window.location.pathname
-  });
-</script>
-<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-<link rel="icon" type="image/png" href="/favicon.png" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="viewport" content="width=device-width" />
-<meta name="generator" content={Astro.generator} />
-<title>Miraka & Co. Tools</title>
-</head>
-<!-- Dark mode class injection point - will be replaced with `dark` class based on your site palette -->
-<body class="__DARK_MODE_CLASS__">
-<slot />
-</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', Astro.url.origin).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#F37021" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {import.meta.env.PROD && <Analytics />}
+  </head>
+  <body>
+    <div class="mk-page">
+      <header class="mk-top">
+        <a class="mk-logo" href={`${baseUrl}/`} aria-label="Miraka Tools home">
+          <img src="https://cdn.prod.website-files.com/68dc2b9c31cb83ac9f84a1af/68e0480bc44f1d28032afb51_LOGO%20MIRAKA%20%26%20CO%20PLAIN%20TEXT.png" alt="Miraka & Co." />
+        </a>
+        <details class="mk-menu">
+          <summary>All tools</summary>
+          <nav aria-label="Tools">
+            {tools.map((t) => <a href={`${baseUrl}${t.href}`} aria-current={path === t.href ? 'page' : undefined}>{t.name}</a>)}
+          </nav>
+        </details>
+      </header>
+      <main><slot /></main>
+      <footer class="mk-foot">
+        <span>Miraka &amp; Co. GmbH, Basel</span>
+        <a class="mk-link" href="https://miraka.ch">miraka.ch</a>
+        <a class="mk-link" href="https://miraka.ch/contact">Contact</a>
+      </footer>
+    </div>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.mk-menu')!;
+      document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); }
+      });
+    </script>
+  </body>
 </html>
-
-<style is:global>
-/* Page-specific overrides */
-html.splash main { 
-display: flex !important; 
-}
-
-html.splash ol,
-html.splash ul { 
-padding-left: 0 !important; 
-margin: 0 !important; 
-}
-</style>
-
-

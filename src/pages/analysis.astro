@@ -1,8 +1,8 @@
 ---
-import MainLayout from '../layouts/main.astro';
-import WebsiteIntelligenceToolV2 from '../components/WebsiteIntelligenceToolV2';
+import Tool from '../layouts/tool.astro';
+import WebsiteIntelligenceTool from '../components/WebsiteIntelligenceTool';
 ---
 
-<MainLayout>
-  <WebsiteIntelligenceToolV2 client:only="react" />
-</MainLayout>
+<Tool href="/analysis">
+  <WebsiteIntelligenceTool client:only="react" />
+</Tool>

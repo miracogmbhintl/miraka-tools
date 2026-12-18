@@ -16,7 +16,11 @@
 	},
 	"observability": {
 		"enabled": true
-	}
+	},
+	// 10 website checks per minute and visitor. Protects the OpenAI budget.
+	"ratelimits": [
+		{ "name": "ANALYZE_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+	]
 	/**
 	 * Smart Placement
 	 * Docs: https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

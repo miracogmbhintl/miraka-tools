@@ -1,8 +1,8 @@
 ---
-import MainLayout from '../layouts/main.astro';
+import Tool from '../layouts/tool.astro';
 import SnakeTool from '../components/SnakeTool';
 ---
 
-<MainLayout>
+<Tool href="/snake">
   <SnakeTool client:only="react" />
-</MainLayout>
+</Tool>

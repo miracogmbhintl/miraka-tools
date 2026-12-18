@@ -1,8 +1,8 @@
 ---
-import MainLayout from '../layouts/main.astro';
+import Tool from '../layouts/tool.astro';
 import TicTacToeTool from '../components/TicTacToeTool';
 ---
 
-<MainLayout>
+<Tool href="/tictactoe">
   <TicTacToeTool client:only="react" />
-</MainLayout>
+</Tool>

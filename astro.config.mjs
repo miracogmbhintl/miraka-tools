@@ -46,6 +46,14 @@ function injectDevScript(options = {}) {
 // https://astro.build/config
 export default defineConfig({
   base: '',
+  // Retired addresses keep working.
+  redirects: {
+    '/tools': '/',
+    '/video-downloader': '/',
+    '/image-converter': '/image-compressor',
+    '/webint-v2': '/analysis',
+    '/webintel-v1-backup': '/analysis',
+  },
   output: 'server',
   devToolbar: {
     enabled: false,
@@ -56,6 +64,7 @@ export default defineConfig({
     strictPort: true,
   },
   adapter: cloudflare({
+    imageService: 'passthrough',
     platformProxy: {
       enabled: false,
     },

@@ -1,8 +1,8 @@
 ---
-import MainLayout from '../layouts/main.astro';
+import Tool from '../layouts/tool.astro';
 import ImageCompressorTool from '../components/ImageCompressorTool';
 ---
 
-<MainLayout>
+<Tool href="/image-compressor">
   <ImageCompressorTool client:only="react" />
-</MainLayout>
+</Tool>
