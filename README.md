@@ -40,3 +40,7 @@ Der Worker heisst in `wrangler.jsonc` weiterhin `astro`. Wer den Namen ändert, 
 - Schlüssel nie über `import.meta.env` lesen: Das schreibt sie in den Build. Immer `getSecret()` aus `astro:env/server` verwenden.
 - Keine gebauten Pakete und keine Tokens einchecken.
 - Website-Prüfungen sind auf 10 pro Minute und Besucher begrenzt (`ratelimits` in `wrangler.jsonc`).
+
+## Bilder für den Blog
+
+`public/blog/` enthält je ein Titelbild pro Blogbeitrag. Nach dem Veröffentlichen sind sie unter `https://tools.miraka.ch/blog/tools-<name>.jpg` erreichbar und lassen sich von dort in Webflow übernehmen.
