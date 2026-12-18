@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { bestMove, winningLine, type Board, type Mark } from '../lib/games';
+import { celebrate } from '../lib/celebrate';
 import { Bonus, useBonus } from './Bonus';
 import { Panel, Segmented, Stage, Workbench } from './kit';
 import { t } from '../lib/i18n';
@@ -31,6 +32,7 @@ export default function TicTacToeTool() {
     const next = board.with(i, mark);
     setBoard(next);
     const won = winningLine(next);
+    if (won && (opponent === 'friend' || mark === 'X')) celebrate();
     if (won || next.every(Boolean)) setScore((s) => { const key = won ? mark : 'draw'; return { ...s, [key]: s[key] + 1 }; });
   };
 
@@ -53,7 +55,7 @@ export default function TicTacToeTool() {
           <Panel title={t('Opponent')}><Segmented label={t('Opponent')} value={opponent} onChange={(o) => { setOpponent(o); setBoard(EMPTY); setStarter('X'); setScore({ X: 0, O: 0, draw: 0 }); }} options={[{ value: 'friend', label: t('Friend') }, { value: 'easy', label: t('Easy') }, { value: 'hard', label: t('Unbeatable') }]} /></Panel>
           <Panel title={status}>
             <div className="mk-score"><div><b>{score.X}</b>X{opponent !== 'friend' && ` (${t('you')})`}</div><div><b>{score.O}</b>O</div><div><b>{score.draw}</b>{t('Draws')}</div></div>
-            <button type="button" className="mk-btn" onClick={again} disabled={moves === 0}>{over ? t('Play again') : t('New round')}</button>
+            <button type="button" className={`mk-btn${over ? ' mk-btn-go' : ''}`} onClick={again} disabled={moves === 0}>{over ? t('Play again') : t('New round')}</button>
             <p className="mk-sr" aria-live="polite">{status}</p>
           </Panel>
           <Bonus {...bonus} game="Tic Tac Toe" />
@@ -62,7 +64,7 @@ export default function TicTacToeTool() {
     >
       <Stage>
         <div className="mk-board mk-ttt">{board.map((m, i) => (
-          <button key={i} type="button" className={line?.includes(i) ? 'is-win' : ''} disabled={!!m || over || thinking} aria-label={t('Row {r}, column {c}: {m}', { r: Math.floor(i / 3) + 1, c: (i % 3) + 1, m: m ?? t('empty') })} onClick={() => play(i, turn)} style={{ color: m === 'X' ? (line?.includes(i) ? '#81D8D0' : '#1A1A1A') : '#F37021' }}>{m}</button>))}
+          <button key={i} type="button" className={line?.includes(i) ? 'is-win' : ''} disabled={!!m || over || thinking} aria-label={t('Row {r}, column {c}: {m}', { r: Math.floor(i / 3) + 1, c: (i % 3) + 1, m: m ?? t('empty') })} onClick={() => play(i, turn)} style={{ color: m === 'X' ? '#0F1115' : '#F37021' }}>{m}</button>))}
         </div>
       </Stage>
     </Workbench>

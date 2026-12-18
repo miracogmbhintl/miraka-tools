@@ -702,4 +702,8 @@ export const de: Record<string, string> = {
   "The calendar is not available right now.": "Der Kalender ist gerade nicht verfügbar.",
   "Open": "Öffnen",
   "Play": "Spielen",
+  "21 tools and games to discover": "21 Tools und Spiele zum Entdecken",
+  "{n} of 21 discovered": "{n} von 21 entdeckt",
+  "All 21 discovered. Respect!": "Alle 21 entdeckt. Respekt!",
+  "Start searching": "Suche starten",
 };

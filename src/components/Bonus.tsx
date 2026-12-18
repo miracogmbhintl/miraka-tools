@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { Gift } from 'lucide-react';
 import { baseUrl } from '../lib/base-url';
+import { celebrate } from '../lib/celebrate';
 import { getBrand } from '../lib/brand';
 import { store } from '../lib/browser';
 import { lang, t } from '../lib/i18n';
@@ -47,7 +49,7 @@ function Claim({ kind, game, email, setEmail }: { kind: keyof typeof TEXT; game:
       <input className="mk-sr" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company_fax" value={trap} onChange={(e) => setTrap(e.target.value)} />
       {kind === 'code' && <label className="mk-check"><input type="checkbox" checked={contact} onChange={(e) => setContact(e.target.checked)} /><span>{t('Miraka may write to me about my project (optional).')}</span></label>}
       {error && <p className="mk-error" role="alert">{error}</p>}
-      <button type="submit" className="mk-btn" disabled={state === 'busy'}>{state === 'busy' ? t('Sending') : t(text.button)}</button>
+      <button type="submit" className="mk-btn mk-btn-go" disabled={state === 'busy'}>{state === 'busy' ? t('Sending') : t(text.button)}</button>
       {byMail && <a className="mk-btn mk-btn-quiet" href={mailto}>{t('Open email')}</a>}
       <p className="mk-hint">{t(text.note)} <a className="mk-link" href="https://www.miraka.ch/legal/datenschutz" target="_blank" rel="noopener">{t('Privacy policy')}</a></p>
     </form>
@@ -57,13 +59,13 @@ function Claim({ kind, game, email, setEmail }: { kind: keyof typeof TEXT; game:
 export function Bonus({ found, open, setOpen, game }: ReturnType<typeof useBonus> & { game: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [email, setEmail] = useState(() => getBrand().email);
-  useEffect(() => { const el = dialog.current; if (open && el && !el.open) el.showModal(); if (!open) el?.close(); }, [open]);
+  useEffect(() => { const el = dialog.current; if (open && el && !el.open) { el.showModal(); celebrate(48); } if (!open) el?.close(); }, [open]);
 
   return (
     <>
       {found && <Panel title={t('Bonus found')}><p>{t('10% off or a free consulting call.')}</p><button type="button" className="mk-btn" onClick={() => setOpen(true)}>{t('Open bonus')}</button></Panel>}
       <dialog ref={dialog} className="mk-bonus" aria-labelledby="bonus-title" onClose={() => setOpen(false)}>
-        <h2 id="bonus-title">{t('You found the hidden bonus')}</h2>
+        <h2 id="bonus-title"><Gift size={26} aria-hidden />{t('You found the hidden bonus')}</h2>
         <div className="mk-bonus-cols">
           <section>
             <h3>{t('10% off your next project')}</h3>

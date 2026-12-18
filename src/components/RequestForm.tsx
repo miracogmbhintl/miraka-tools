@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { FileText } from 'lucide-react';
 import { baseUrl } from '../lib/base-url';
+import { celebrate } from '../lib/celebrate';
 import { getBrand } from '../lib/brand';
 import { downloadBlob } from '../lib/browser';
 import { lang, t } from '../lib/i18n';
@@ -40,7 +41,7 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
     setState('busy'); setError(null);
     try {
       const res = await post({});
-      if (res.ok) { setState('sent'); return; }
+      if (res.ok) { setState('sent'); celebrate(); return; }
       const data = (await res.json().catch(() => null)) as { error?: string; unavailable?: boolean } | null;
       if (data?.unavailable || (!data && res.status >= 500)) { setState('unsent'); return; }
       setError(data?.error ?? t('Your request could not be sent. Try again in a moment.'));
@@ -72,7 +73,7 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
           {error && <p className="mk-error" role="alert">{error}</p>}
           <Booking received={state === 'sent'} name={v.name} email={v.email} reference={ref.current} topic={`${t('Request {ref}', { ref: ref.current })}: ${entries.filter(([h]) => !off.includes(h)).map(([, r]) => r.tool).join(', ') || tool}`} about={[v.company, v.website].filter(Boolean).join(', ')} onBooked={() => { if (state === 'sent') void post({ booked: true }).catch(() => {}); }} />
         </>
-      ) : !open ? <div><button type="button" className="mk-btn" onClick={show}>{t('Create a free request')}</button></div> : (
+      ) : !open ? <div><button type="button" className="mk-btn mk-btn-go" onClick={show}>{t('Create a free request')}</button></div> : (
         <form onSubmit={send}>
           <div className="mk-row"><TextField label={t('Company')} value={v.company} onChange={set('company')} required maxLength={120} autoComplete="organization" /><TextField label={t('Your name')} value={v.name} onChange={set('name')} required maxLength={120} autoComplete="name" /></div>
           <div className="mk-row"><TextField label={t('Your email')} type="email" value={v.email} onChange={set('email')} required maxLength={200} autoComplete="email" /><TextField label={t('Phone (optional)')} type="tel" value={v.phone} onChange={set('phone')} maxLength={40} autoComplete="tel" /></div>
@@ -87,7 +88,7 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
           <input className="mk-sr" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company_fax" value={v.trap} onChange={(e) => set('trap')(e.target.value)} />
           <label className="mk-check"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required /><span>{t('Miraka may use these details for my request. The calendar in the next step comes from Calendly and receives my name, email, company and website.')} <a className="mk-link" href="https://www.miraka.ch/legal/datenschutz" target="_blank" rel="noopener">{t('Privacy policy')}</a></span></label>
           {error && <p className="mk-error" role="alert">{error}</p>}
-          <div className="mk-actions" style={{ justifyContent: 'flex-start' }}><button type="submit" className="mk-btn" disabled={state === 'busy'}>{state === 'busy' ? t('Sending') : t('Send request and choose a time')}</button>{pdfButton}</div>
+          <div className="mk-actions" style={{ justifyContent: 'flex-start' }}><button type="submit" className="mk-btn mk-btn-go" disabled={state === 'busy'}>{state === 'busy' ? t('Sending') : t('Send request and choose a time')}</button>{pdfButton}</div>
         </form>
       )}
     </section>

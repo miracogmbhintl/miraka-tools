@@ -66,7 +66,7 @@ export function CopyButton({ text, label = t('Copy'), className = 'mk-btn mk-btn
     timer.current = setTimeout(() => setState('idle'), 1800);
   };
   return (
-    <button type="button" className={className} onClick={copy} disabled={!text} aria-live="polite">
+    <button type="button" className={`${className}${state === 'done' ? ' is-done' : ''}`} onClick={copy} disabled={!text} aria-live="polite">
       {state === 'done' ? <Check size={16} /> : <Copy size={16} />}
       {state === 'done' ? t('Copied') : state === 'failed' ? t('Copy blocked') : label}
     </button>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, FileText } from 'lucide-react';
 import { baseUrl } from '../lib/base-url';
 import { queryParam, store, toWebUrl } from '../lib/browser';
+import { celebrate } from '../lib/celebrate';
 import { openRequest, results } from '../lib/results';
 import { buildReport, reportSections } from '../lib/report';
 import type { AnalyzeResponse, Finding } from '../lib/audit-types';
@@ -11,9 +12,9 @@ import { lang, localHref, t } from '../lib/i18n';
 const GROUPS: Finding['group'][] = ['Search', 'Sharing', 'Visitors', 'Technical'];
 const ORDER = { fail: 0, warn: 1, pass: 2 };
 const ICON = {
-  pass: <CircleCheck size={22} color="#13795B" aria-label={t('OK')} />,
-  warn: <CircleAlert size={22} color="#B34700" aria-label={t('Improve')} />,
-  fail: <CircleX size={22} color="#B3263F" aria-label={t('Fix')} />,
+  pass: <CircleCheck size={22} color="#166534" aria-label={t('OK')} />,
+  warn: <CircleAlert size={22} color="#b45309" aria-label={t('Improve')} />,
+  fail: <CircleX size={22} color="#b91c1c" aria-label={t('Fix')} />,
 };
 
 export default function WebsiteIntelligenceTool() {
@@ -62,7 +63,7 @@ export default function WebsiteIntelligenceTool() {
       <form className="mk-urlform" onSubmit={(e) => { e.preventDefault(); void check(url); }}>
         <label className="mk-sr" htmlFor="site-url">{t('Website address')}</label>
         <input id="site-url" className="mk-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('yourcompany.ch')} inputMode="url" autoCapitalize="none" autoComplete="url" aria-invalid={!!error} />
-        <button className="mk-btn" type="submit" disabled={busy}>{busy && <span className="mk-busy" aria-hidden />}{busy ? t('Checking') : t('Check website')}</button>
+        <button className="mk-btn mk-btn-go" type="submit" disabled={busy}>{busy && <span className="mk-busy" aria-hidden />}{busy ? t('Checking') : t('Check website')}</button>
       </form>
       <div aria-live="polite" style={{ marginTop: 10 }}>
         {error && <p className="mk-error">{error}</p>}
@@ -73,6 +74,23 @@ export default function WebsiteIntelligenceTool() {
   );
 }
 
+/** The score counts up once. Passing more than 80% earns some confetti. */
+function ScoreRing({ passed, max }: { passed: number; max: number }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(passed); return; }
+    let n = 0;
+    const timer = setInterval(() => { n++; setShown(Math.min(n, passed)); if (n >= passed) { clearInterval(timer); if (passed / max > 0.8) celebrate(); } }, 70);
+    return () => clearInterval(timer);
+  }, [passed, max]);
+  return (
+    <svg className="mk-ring" viewBox="0 0 100 100" role="img" aria-label={t('{n} of {max} checks passed.', { n: passed, max })}>
+      <circle cx="50" cy="50" r="43" /><circle cx="50" cy="50" r="43" pathLength={max} strokeDasharray={`${shown} ${max}`} style={{ opacity: shown ? 1 : 0 }} />
+      <text x="50" y="52">{shown}</text><text x="50" y="70" className="is-small">/ {max}</text>
+    </svg>
+  );
+}
+
 function Report({ data, onPrint }: { data: AnalyzeResponse; onPrint: () => void }) {
   const { page, findings, analysis, analysisNote } = data;
   const sorted = [...findings].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
@@ -80,11 +98,11 @@ function Report({ data, onPrint }: { data: AnalyzeResponse; onPrint: () => void 
   return (
     <div className="mk-report">
       <Stage className="mk-verdict">
-        <div>
+        <div className="mk-verdict-top"><ScoreRing passed={passed} max={findings.length} /><div>
           <h2>{new URL(page.url).hostname.replace(/^www\./, '')}</h2>
           <p className="mk-hint">{t('Checked on {date}. Saved in this browser.', { date: new Date(data.checkedAt).toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) })}</p>
           <p style={{ fontSize: 18, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: passed, max: findings.length })}{' '}{passed === findings.length ? t('Nothing to fix.') : t('Start with: {name}.', { name: sorted[0].label })}</p>
-        </div>
+        </div></div>
         <div className="mk-tally" aria-hidden>{[...sorted].reverse().map((f) => <i key={f.id} className={f.status} />)}</div>
         <div className="mk-actions" style={{ justifyContent: 'flex-start' }}>
           <button type="button" className="mk-btn mk-btn-go" style={{ flex: '0 1 auto' }} onClick={openRequest}>{t('Create a free request')}</button>

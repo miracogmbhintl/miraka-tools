@@ -1,6 +1,7 @@
 import { useReducer, useRef, useState } from 'react';
 import { DAYS, GROUND, jump, newRun, OBSTACLES, releaseJump, RUNNER, stepRun, type Run } from '../lib/arcade';
 import { store } from '../lib/browser';
+import { celebrate } from '../lib/celebrate';
 import { t } from '../lib/i18n';
 import { Bonus, useBonus } from './Bonus';
 import { Panel, Workbench } from './kit';
@@ -62,7 +63,7 @@ export default function RunTool() {
     const g = game.current, before = g.score, had = g.found, was = g.state;
     stepRun(g, dt, width);
     if (g.found && !had) { g.state = 'paused'; bonus.reveal(); }
-    if (g.state === 'over' && was !== 'over' && g.score > best) { setBest(g.score); store.set('run-best', g.score); }
+    if (g.state === 'over' && was !== 'over' && g.score > best) { if (best) celebrate(); setBest(g.score); store.set('run-best', g.score); }
     if (g.score !== before || g.state !== was) redraw();
   };
   useGameKeys((key, down) => {
@@ -85,7 +86,7 @@ export default function RunTool() {
       <ArcadeStage running={running} tick={tick} draw={(c, w) => paint(c, w, game.current)} label={t('{name}, score {n}', { name: 'Ampersand Run', n: r.score })} onPress={() => jump(game.current)} onRelease={() => releaseJump(game.current)}>
         {!running && (
           <Overlay title={r.state === 'ready' ? t('Ready for Monday?') : r.state === 'paused' ? t('Paused') : r.day === 4 ? t('You made it to Friday!') : t('The week ended on {day}', { day: t(DAYS[r.day]) })}>
-            <button type="button" className="mk-btn" onClick={start}>{r.state === 'paused' ? t('Continue') : r.state === 'over' ? t('Play again') : t('Start game')}</button>
+            <button type="button" className="mk-btn mk-btn-go" onClick={start}>{r.state === 'paused' ? t('Continue') : r.state === 'over' ? t('Play again') : t('Start game')}</button>
           </Overlay>
         )}
       </ArcadeStage>

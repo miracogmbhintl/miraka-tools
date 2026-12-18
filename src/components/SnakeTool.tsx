@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { store } from '../lib/browser';
+import { celebrate } from '../lib/celebrate';
 import { newSnake, SIZE, snakeReducer, type Dir } from '../lib/games';
 import { Bonus, useBonus } from './Bonus';
 import { Panel, Stage, Workbench } from './kit';
@@ -28,6 +29,13 @@ export default function SnakeTool() {
     if (ate.current === 90 && game.score === 100 && !bonus.found) { send({ type: 'pause' }); bonus.reveal(); }
     ate.current = game.score;
   }, [game.score]);
+
+  // A new record is celebrated once the round is over.
+  const before = useRef(best);
+  useEffect(() => {
+    if (game.state === 'won' || (game.state === 'over' && before.current > 0 && game.score > before.current)) celebrate();
+    if (game.state === 'over' || game.state === 'won') before.current = Math.max(before.current, game.score);
+  }, [game.state]);
 
   useEffect(() => { if (game.score > best) { setBest(game.score); store.set('snake-best', game.score); } }, [game.score, best]);
 
@@ -71,7 +79,7 @@ export default function SnakeTool() {
           }}
         >
           {cells.map((c, i) => <i key={i} className={c} />)}
-          {!running && <div className="mk-over"><strong>{message}</strong><button type="button" className="mk-btn" onClick={() => send({ type: 'start' })}>{game.state === 'paused' ? t('Continue') : t('Start game')}</button></div>}
+          {!running && <div className="mk-over"><strong>{message}</strong><button type="button" className="mk-btn mk-btn-go" onClick={() => send({ type: 'start' })}>{game.state === 'paused' ? t('Continue') : t('Start game')}</button></div>}
         </div>
       </Stage>
     </Workbench>

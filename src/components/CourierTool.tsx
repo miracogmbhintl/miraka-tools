@@ -1,6 +1,7 @@
 import { useReducer, useRef, useState } from 'react';
 import { CAR_W, LANE_H, LANES, newDrive, ROAD_Y, stepDrive, steer, tourGoal, TOURS, VAN, type Drive } from '../lib/arcade';
 import { store } from '../lib/browser';
+import { celebrate } from '../lib/celebrate';
 import { t } from '../lib/i18n';
 import { Bonus, useBonus } from './Bonus';
 import { Panel, Segmented, Workbench } from './kit';
@@ -55,6 +56,7 @@ export default function CourierTool() {
     stepDrive(g, dt, width);
     if (g.found && !had) { if (g.state === 'running') g.state = 'paused'; bonus.reveal(); }
     if (was === 'running' && g.state === 'cleared' && g.tour + 2 > open) { setOpen(g.tour + 2); store.set('courier-tour', g.tour + 2); }
+    if (was === 'running' && (g.state === 'cleared' || g.state === 'won')) celebrate();
     if (was === 'running' && g.state === 'won' && !bonus.found) bonus.reveal();
     if (`${g.parcels}/${g.lives}/${g.state}` !== before) redraw();
   };
@@ -83,7 +85,7 @@ export default function CourierTool() {
       }
     >
       <ArcadeStage running={running} tick={tick} draw={(c, w) => paint(c, w, game.current)} label={t('{name}, parcels {n} of {m}', { name: t('City Courier'), n: d.parcels, m: goal })} onPress={(share) => steer(game.current, share * 300 < laneY(game.current.lane) ? -1 : 1)}>
-        {!running && <Overlay title={title}>{d.state === 'ready' && <p>{t('Collect {n} parcels.', { n: goal })}</p>}<button type="button" className="mk-btn" onClick={start}>{action}</button></Overlay>}
+        {!running && <Overlay title={title}>{d.state === 'ready' && <p>{t('Collect {n} parcels.', { n: goal })}</p>}<button type="button" className="mk-btn mk-btn-go" onClick={start}>{action}</button></Overlay>}
       </ArcadeStage>
     </Workbench>
   );

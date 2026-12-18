@@ -24,26 +24,31 @@ const schema = {
 <Main title={`Miraka Tools | ${t('Free tools for websites, design and office')}`} description={t('Website check, Swiss QR-bill, AI prompts, QR codes, images and colors. Free, without an account.')} schema={schema}>
   <h1 class="mk-sr">Miraka Tools: {t('Free tools for websites, design and office')}</h1>
 
+  <div class="mk-discover" data-none={t('21 tools and games to discover')} data-some={t('{n} of 21 discovered')} data-all={t('All 21 discovered. Respect!')}>
+    <strong>{t('21 tools and games to discover')}</strong>
+    <span aria-hidden="true"><i></i></span>
+  </div>
+
   {groups.map((g) => (
-    <section class="mk-section">
+    <section class={`mk-section${g === 'Take a break' ? ' is-play' : ''}`}>
       <h2>{t(g)}</h2>
       <div class="mk-cards">
         {g === hero.group && (
-          <div class="mk-card mk-card-hero">
+          <div class="mk-card mk-card-hero" data-tool={hero.href}>
             <span class="mk-icon-box" aria-hidden="true"><HeroIcon size={19} /></span>
             <h3>{t(hero.name)}</h3>
             <p>{t(hero.summary)}</p>
             <form action={href(hero.href)} method="get">
               <label class="mk-sr" for="home-url">{t('Website address')}</label>
               <input id="home-url" class="mk-input" name="url" placeholder={t('yourcompany.ch')} autocomplete="url" inputmode="url" autocapitalize="none" required />
-              <button class="mk-btn" type="submit">{t('Check website')}</button>
+              <button class="mk-btn mk-btn-go" type="submit">{t('Check website')}</button>
             </form>
           </div>
         )}
         {tools.filter((x) => x.group === g && x !== hero).map((x) => {
           const Icon = toolIcon[x.href];
           return (
-            <a class="mk-card" href={href(x.href)}>
+            <a class="mk-card" href={href(x.href)} data-tool={x.href}>
               <span class="mk-icon-box" aria-hidden="true"><Icon size={19} /></span>
               <h3>{t(x.name)}</h3>
               <p>{t(x.summary)}</p>
@@ -56,9 +61,15 @@ const schema = {
             <span class="mk-icon-box" aria-hidden="true"><Gift size={19} /></span>
             <h3>{t('There is something hidden in the games')}</h3>
             <p>{t('Whoever finds it gets 10% off the next project or a free consulting call with us.')}</p>
+            <a class="mk-btn mk-btn-go" href={href('/run')}>{t('Start searching')}</a>
           </div>
         )}
       </div>
     </section>
   ))}
 </Main>
+<script>
+  import { showProgress } from '../lib/discover';
+  showProgress();
+  window.addEventListener('pageshow', () => showProgress());
+</script>

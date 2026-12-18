@@ -28,7 +28,7 @@ const schema = {
 ---
 
 <Main title={`${tool.name} | Miraka Tools`} description={tool.summary} schema={schema} focus>
-  <header class="mk-title">
+  <header class={`mk-title${game ? ' is-play' : ''}`} data-seen={tool.href}>
     <span class="mk-avatar" aria-hidden="true"><Icon size={26} strokeWidth={1.9} /></span>
     <div>
       <span class="mk-pill">{t(tool.group)}</span>
@@ -41,3 +41,7 @@ const schema = {
   {request && <RequestForm client:only="react" tool={tool.name} href={tool.href} prompt={prompt} />}
   {!game && !request && <HandoverForm client:only="react" tool={toolByHref(tool.href).name} />}
 </Main>
+<script>
+  import { markSeen } from '../lib/discover';
+  markSeen(document.querySelector<HTMLElement>('[data-seen]')!.dataset.seen!);
+</script>

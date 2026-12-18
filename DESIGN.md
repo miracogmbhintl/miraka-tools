@@ -1,44 +1,41 @@
 # Miraka Tools: Designregeln
 
-Abgeleitet aus dem bestehenden Auftritt: grauer Grund, dicker schwarzer Rahmen, Inter Tight, Orange. Alle Werte stehen in `src/styles/miraka.css`.
+Übernommen aus dem Miraka & Co. Portal (`PortalPageTop.tsx`, Kunden-Seite), dazu Orange und Türkis für Aktionen und Spiele. Der Aufbau steht in `src/styles/miraka.css`, das Aussehen in `src/styles/portal.css`.
 
 ## Grundsatz
 
-**Der dicke schwarze Rahmen zeigt immer das Ergebnis.** Auf der Startseite rahmt er die Tools, in einem Tool das, was es liefert: QR-Code, Palette, Bilder, Bericht. Eingaben stehen in ruhigen weissen Flächen mit feiner Linie.
+Ruhige weisse Flächen, Farbe nur dort, wo etwas passiert.
 
 ## Farben
 
 | Name | Wert | Einsatz |
 |---|---|---|
-| Grund | `#F2F2F2` | Seitenhintergrund |
-| Fläche | `#FFFFFF` | Eingaben und Ergebnisse |
-| Tinte | `#1A1A1A` | Text, Hauptknöpfe, aktive Auswahl |
-| Rahmen | `#000000` | nur der dicke Rahmen |
-| Orange | `#F37021` | Website-Karte, Hover, Fokus, Regler, Anfrage-Knopf |
-| Linie | `#DADADA` | feine Trennlinien |
-| Gedämpft | `#5F5C5D` | Hinweise |
-| Gut / Schlecht | `#13795B` / `#B3263F` | nur für Prüfergebnisse und Fehler |
+| Hintergrund, Karten | `#FFFFFF` | alle Seiten |
+| Tinte | `#0F1115` | normale Hauptknöpfe, aktive Tabs |
+| Text / gedämpft | `#111827` / `#6B7280` | Texte und Hinweise |
+| Linie | `#E5E7EB` | Ränder und Trennlinien, nie farbig |
+| Orange | `#F37021` | die wichtigste Aktion, Symbole, Fortschritt; Schrift darauf in Tinte |
+| Helles Orange | `#FFF1E8` | Symbolfelder, Etiketten, Bonus-Karte |
+| Türkis | `#81D8D0` | Spiele, Häkchen, «Kopiert» |
+| Gut / Achtung / Schlecht | `#166534` / `#B45309` / `#B91C1C` | nur Prüfergebnisse und Fehler |
 
-Orange ist keine Textfarbe für normalen Text: Auf Weiss ist der Kontrast zu schwach. Auf Orange steht immer Tinte, nie Weiss.
+Orange und Türkis sind nie Rahmenfarbe und nie grosse Fläche.
 
-## Schrift
+## Schrift, Formen, Aufbau
 
-Inter Tight, mit der Seite ausgeliefert (keine Verbindung zu Google Fonts). Titel 900, Zwischentitel 750, Beschriftungen 650, Text 400. Code in der Systemschrift mit fester Breite. Überschriften und Knöpfe in normaler Schreibweise, nicht in Grossbuchstaben.
-
-## Formen und Aufbau
-
-- Rahmen 5 px, Radius 20 px. Auf dem Handy 3 px und 14 px.
-- Flächen Radius 14 px, Knöpfe und Felder 10 px, Höhe mindestens 44 px (kleine Knöpfe 36 px).
+- Apple-Systemschrift, sonst Inter (wird mitgeliefert). Titel 820 bis 880, Text 520 bis 560.
+- Karten 20 px, Knöpfe und Felder 14 px Radius, Höhe 48 px. Linie 1 px, Schatten kaum sichtbar.
+- Startseite mit Kopf und Fuss von miraka.ch (`src/components/site`). Ändert sich die Navigation in Webflow, dort nachziehen.
+- Tools und Spiele öffnen als eigene Ansicht. Der ganze linke Rand ist der Zurück-Knopf, auf dem Handy oben links.
 - Links Eingaben, rechts Ergebnis. Auf dem Handy untereinander, bei Spielen zuerst das Spielfeld.
-- Die Startseite hat Kopf und Fuss von miraka.ch (`src/components/site`). Ändert sich die Navigation in Webflow, muss sie dort nachgezogen werden.
-- Tools und Spiele öffnen als eigene Ansicht ohne Kopf. Der ganze linke Rand ist der Zurück-Knopf, auf dem Handy steht er oben links. Der Fuss bleibt.
-- Alle Gruppen der Startseite, auch «Kurze Pause», verwenden dieselbe Karte.
 
-## Verhalten
+## Spielgefühl
 
-- Ergebnisse aktualisieren sich sofort, wenn sich eine Einstellung ändert.
-- Meldungen sagen, was los ist und was hilft. Keine Browser-Pop-ups für Fehler.
-- Ein Knopf sagt, was passiert: «Download PNG», nicht «Submit».
+- `mk-btn-go` ist der orange Knopf. Höchstens einer pro Karte.
+- Symbole kippen beim Darüberfahren, Knöpfe geben beim Drücken nach.
+- Die Startseite zählt entdeckte Tools, nur im eigenen Browser (`src/lib/discover.ts`).
+- Konfetti (`src/lib/celebrate.ts`) nur bei echten Erfolgen: Sieg, neuer Rekord, gelieferte Tour, Bonus, gesendete Anfrage, sehr gutes Website-Resultat.
+- Wer im System weniger Bewegung eingestellt hat, sieht keine Animationen.
 
 ## Sprachen
 

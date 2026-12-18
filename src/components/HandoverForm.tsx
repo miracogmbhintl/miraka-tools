@@ -41,7 +41,7 @@ export default function HandoverForm({ tool }: { tool: string }) {
         <p>{t('Tell us what you need and we will get back to you.')}</p>
       </div>
       {state === 'sent' ? <p className="mk-sent" role="status">{t('Your request has been sent. We will reply to {email}.', { email: v.email })}</p>
-        : !open ? <div><button type="button" className="mk-btn" onClick={() => setOpen(true)}>{t('Send a request')}</button></div> : (
+        : !open ? <div><button type="button" className="mk-btn mk-btn-go" onClick={() => setOpen(true)}>{t('Send a request')}</button></div> : (
           <form onSubmit={send}>
             <div className="mk-row"><TextField label={t('Your name')} value={v.name} onChange={set('name')} required maxLength={120} autoComplete="name" /><TextField label={t('Your email')} type="email" value={v.email} onChange={set('email')} required maxLength={200} autoComplete="email" /></div>
             <Field label={t('What do you need?')}>{(id) => <textarea id={id} className="mk-input" value={v.message} onChange={(e) => set('message')(e.target.value)} required maxLength={8000} />}</Field>
@@ -50,7 +50,7 @@ export default function HandoverForm({ tool }: { tool: string }) {
             <label className="mk-check"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} required /><span>{t('Miraka may use these details to answer my request.')} <a className="mk-link" href="https://miraka.ch/legal/datenschutz" target="_blank" rel="noopener">{t('Privacy policy')}</a></span></label>
             {error && <p className="mk-error" role="alert">{error}</p>}
             <div className="mk-actions">
-              <button type="submit" className="mk-btn" disabled={state === 'busy'}>{state === 'busy' ? t('Sending') : t('Send request')}</button>
+              <button type="submit" className="mk-btn mk-btn-go" disabled={state === 'busy'}>{state === 'busy' ? t('Sending') : t('Send request')}</button>
               {byMail && <a className="mk-btn mk-btn-quiet" href={mailto}>{t('Open email')}</a>}
             </div>
           </form>
