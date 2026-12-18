@@ -23,7 +23,7 @@ export const helpers: Record<string, Helper> = {
     ],
     always: 'project goal, target group, must-have functions, budget range and desired launch date', finish: 'Finally, give me the whole brief in one block that I can copy and send, with a short summary at the top and a list of open questions at the end.',
     rules: ['Never invent facts about my business. Write "open" where an answer is missing.', 'Point out when wishes, budget and schedule do not fit together.', 'Do not recommend a specific agency.'],
-    after: 'Paste the finished brief into the form below and Miraka will look at your project.',
+    after: 'Paste the finished brief into your free request and Miraka will look at your project.',
   },
   voice: {
     href: '/brand-voice', role: 'a senior brand strategist and copywriter',

@@ -3,7 +3,6 @@ import Main from './main.astro';
 import HandoverForm from '../components/HandoverForm';
 import RequestForm from '../components/RequestForm';
 import { langOf, localHref, translator } from '../lib/i18n';
-import { toolIcon } from '../lib/tool-icons';
 import { toolByHref } from '../lib/tools';
 
 interface Props { href: string }
@@ -14,7 +13,6 @@ const url = new URL(localHref(tool.href, lang), Astro.url.origin).href;
 // These tools lead to a free request with the result as a PDF and an appointment.
 const prompt = tool.group === 'Prompts for your own AI';
 const request = prompt || tool.group === 'Websites and search';
-const Icon = toolIcon[tool.href];
 const game = tool.group === 'Take a break';
 const org = { '@type': 'Organization', '@id': 'https://miraka.ch/#organization', name: 'Miraka & Co.', legalName: 'Miraka & Co. GmbH', url: 'https://miraka.ch/' };
 const schema = {
@@ -28,14 +26,7 @@ const schema = {
 ---
 
 <Main title={`${tool.name} | Miraka Tools`} description={tool.summary} schema={schema} focus>
-  <header class={`mk-title${game ? ' is-play' : ''}`} data-seen={tool.href}>
-    <span class="mk-avatar" aria-hidden="true"><Icon size={26} strokeWidth={1.9} /></span>
-    <div>
-      <span class="mk-pill">{t(tool.group)}</span>
-      <h1>{tool.name}</h1>
-      <p>{tool.summary}</p>
-    </div>
-  </header>
+  <h1 class="mk-sr" data-seen={tool.href}>{tool.name}</h1>
   <slot />
   <noscript><p class="mk-notice">{t('This tool needs JavaScript. Switch it on in your browser and reload the page.')}</p></noscript>
   {request && <RequestForm client:only="react" tool={tool.name} href={tool.href} prompt={prompt} />}

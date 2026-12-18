@@ -5,11 +5,10 @@ import '../styles/global.css';
 import Analytics from './analytics.astro';
 import { baseUrl } from '../lib/base-url';
 import { langOf, localHref, translator } from '../lib/i18n';
-import { LOGO } from '../lib/site';
 import Footer from '../components/site/Footer.astro';
 import Header from '../components/site/Header.astro';
 
-interface Props { title: string; description: string; noindex?: boolean; schema?: object; /** Tool pages: no site header, the whole left edge leads back. */ focus?: boolean }
+interface Props { title: string; description: string; noindex?: boolean; schema?: object; /** Tool pages: no header and footer, only the arrow at the left edge leads back. */ focus?: boolean }
 const { title, description, noindex, schema, focus } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const lang = langOf(path);
@@ -50,18 +49,12 @@ const other = lang === 'de' ? 'en' : 'de';
   </head>
   <body>
     {focus ? (
-      <>
-        <a class="mk-back" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Back to all tools')}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-        </a>
-        <div class="mk-bar" id="top">
-          <img src={LOGO} alt="Miraka & Co." />
-          <a class="mk-lang" href={`${baseUrl}${localHref(base, other)}`} lang={other} hreflang={other}>{other === 'de' ? 'Deutsch' : 'English'}</a>
-        </div>
-      </>
+      <a class="mk-back" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Back to all tools')}>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </a>
     ) : <Header lang={lang} path={base} switcher={!noindex} />}
     <main class="mk-page"><slot /></main>
-    <Footer />
+    {!focus && <Footer />}
     <script>
       // Keep what was entered in the address (?url=, ?c=) when the language changes.
       document.querySelector<HTMLAnchorElement>('.mk-lang')?.addEventListener('click', (e) => { (e.currentTarget as HTMLAnchorElement).search = location.search; });

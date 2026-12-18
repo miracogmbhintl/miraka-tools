@@ -30,9 +30,11 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
     const find = (...labels: string[]) => all.flatMap((r) => r.sections).flatMap((s) => s.rows).find(([a, b]) => b && labels.includes(a))?.[1] ?? '';
     setV((o) => ({ ...o, company: o.company || find(t('Business name')), website: o.website || results.get()['/analysis']?.subject || results.get()['/meta-tags']?.subject || find(t('Website')) }));
     setOpen(true);
-    requestAnimationFrame(() => { box.current?.scrollIntoView({ block: 'start' }); box.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true }); });
+    box.current?.scrollIntoView({ block: 'start' });
   };
   useEffect(() => { window.addEventListener('mk:request', show); return () => window.removeEventListener('mk:request', show); }, []);
+
+  useEffect(() => { if (open) { box.current?.scrollIntoView({ block: 'start' }); box.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true }); } }, [open]);
 
   const payload = () => ({ ...v, ref: (ref.current ||= newRef()), tool, results: entries.filter(([h]) => !off.includes(h)).map(([, r]) => r) });
   const post = (extra: object) => fetch(`${baseUrl}/api/request`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload(), consent: agreed, lang, ...extra }) });
@@ -59,6 +61,8 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
   const finished = state === 'sent' || state === 'unsent';
   const mailto = `mailto:office@miraka.ch?subject=${encodeURIComponent(`${t('Request {ref}', { ref: ref.current })}: ${v.company}`)}&body=${encodeURIComponent([v.message, v.name, v.company, v.website].filter(Boolean).join('\n'))}`;
 
+  // Closed until a button next to the result opens it, so the page offers the request only once.
+  if (!open) return null;
   return (
     <section className="mk-handover" id="request" ref={box}>
       <div>
@@ -73,7 +77,7 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
           {error && <p className="mk-error" role="alert">{error}</p>}
           <Booking received={state === 'sent'} name={v.name} email={v.email} reference={ref.current} topic={`${t('Request {ref}', { ref: ref.current })}: ${entries.filter(([h]) => !off.includes(h)).map(([, r]) => r.tool).join(', ') || tool}`} about={[v.company, v.website].filter(Boolean).join(', ')} onBooked={() => { if (state === 'sent') void post({ booked: true }).catch(() => {}); }} />
         </>
-      ) : !open ? <div><button type="button" className="mk-btn mk-btn-go" onClick={show}>{t('Create a free request')}</button></div> : (
+      ) : (
         <form onSubmit={send}>
           <div className="mk-row"><TextField label={t('Company')} value={v.company} onChange={set('company')} required maxLength={120} autoComplete="organization" /><TextField label={t('Your name')} value={v.name} onChange={set('name')} required maxLength={120} autoComplete="name" /></div>
           <div className="mk-row"><TextField label={t('Your email')} type="email" value={v.email} onChange={set('email')} required maxLength={200} autoComplete="email" /><TextField label={t('Phone (optional)')} type="tel" value={v.phone} onChange={set('phone')} maxLength={40} autoComplete="tel" /></div>

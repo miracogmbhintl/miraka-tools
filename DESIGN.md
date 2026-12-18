@@ -26,7 +26,8 @@ Orange und Türkis sind nie Rahmenfarbe und nie grosse Fläche.
 - Apple-Systemschrift, sonst Inter (wird mitgeliefert). Titel 820 bis 880, Text 520 bis 560.
 - Karten 20 px, Knöpfe und Felder 14 px Radius, Höhe 48 px. Linie 1 px, Schatten kaum sichtbar.
 - Startseite mit Kopf und Fuss von miraka.ch (`src/components/site`). Ändert sich die Navigation in Webflow, dort nachziehen.
-- Tools und Spiele öffnen als eigene Ansicht. Der ganze linke Rand ist der Zurück-Knopf, auf dem Handy oben links.
+- Tools und Spiele öffnen als eigene Ansicht ohne Kopf, Fuss und sichtbaren Titel. Links steht nur der Pfeil, klickbar ist der ganze linke Rand. Auf dem Handy steht er oben links.
+- Die kostenlose Anfrage wird pro Seite einmal angeboten, direkt beim Resultat. Das Formular erscheint erst nach dem Klick.
 - Links Eingaben, rechts Ergebnis. Auf dem Handy untereinander, bei Spielen zuerst das Spielfeld.
 
 ## Spielgefühl

@@ -317,7 +317,7 @@ export const de: Record<string, string> = {
   "Page title": "Seitentitel",
   "Pages and content": "Seiten und Inhalte",
   "Password": "Passwort",
-  "Paste the finished brief into the form below and Miraka will look at your project.": "Fügen Sie das fertige Briefing unten ins Formular ein, dann schaut sich Miraka Ihr Projekt an.",
+  "Paste the finished brief into your free request and Miraka will look at your project.": "Fügen Sie das fertige Briefing in Ihre kostenlose Anfrage ein, dann schaut sich Miraka Ihr Projekt an.",
   "Paste them into the head of your page.": "Fügen Sie sie im Head-Bereich Ihrer Seite ein.",
   "Paused": "Pause",
   "Payment": "Zahlung",

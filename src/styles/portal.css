@@ -8,37 +8,20 @@
 @media (max-width: 640px) { :root { --mk-edge: 16px; --mk-frame-width: 1px; --mk-r-frame: 18px; --mk-r-panel: 18px; } }
 
 body { background: #fff; color: var(--mk-text); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-.mk-page, .mk-page :where(h1, h2, h3, p, button, input, select, textarea, label, span, a, div, li, dt, dd, strong, b, legend), .mk-bar, .mk-bar a { font-family: var(--mk-font); }
+.mk-page, .mk-page :where(h1, h2, h3, p, button, input, select, textarea, label, span, a, div, li, dt, dd, strong, b, legend) { font-family: var(--mk-font); }
 .mk-page .mk-google, .mk-page .mk-google * { font-family: Arial, sans-serif; }
 .mk-page .mk-code, .mk-page .mk-pre, .mk-page .mk-links code { font-family: var(--mk-code); }
 :focus-visible { outline: 2px solid var(--mk-ink); outline-offset: 2px; }
 
-/* Header of a tool, like the detail header of a client */
-.mk-title { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; max-width: none; margin: 0 0 16px; padding: 22px; background: #fff; border: 1px solid var(--mk-line); border-radius: 20px; box-shadow: var(--mk-shadow); }
-html[data-focus] .mk-title { margin-top: 0; padding-right: 22px; }
-.mk-title h1 { margin-top: 9px; font-size: clamp(25px, 3vw, 34px); line-height: 1.06; font-weight: 880; letter-spacing: -0.045em; }
-.mk-title p { margin-top: 8px; font-size: 14px; }
-.mk-avatar { width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid var(--mk-line); border-radius: 19px; background: #fafafa; }
-.mk-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: 1px solid var(--mk-line); border-radius: 999px; background: #fafafa; color: var(--mk-muted); font-size: 12px; font-weight: 760; }
-.mk-icon-box { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--mk-line); border-radius: 13px; background: #fafafa; color: var(--mk-ink); }
+.mk-icon-box { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--mk-line); border-radius: 13px; }
 
-/* The back strip looks like the collapsed sidebar of the portal */
-.mk-back { width: 80px; background: #fff; border-right: 1px solid var(--mk-line); color: var(--mk-ink); }
-.mk-back:hover { background: #f7f7f7; color: var(--mk-ink); }
-.mk-bar { align-items: center; justify-content: space-between; min-height: 64px; padding: 0; margin: 0 var(--mk-edge) 0 108px; }
-.mk-bar img { display: block; height: 16px; }
-.mk-bar .mk-lang { font-size: 13px; font-weight: 760; color: var(--mk-muted); }
-.mk-bar .mk-lang:hover { color: var(--mk-ink); }
-html[data-focus] .mk-page, html[data-focus] .ms-footer { margin-left: 108px; }
-html[data-focus] .mk-page { max-width: 1480px; }
+/* Tool pages show only the tool and the arrow. The whole left edge stays clickable. */
+.mk-back, .mk-back:hover { background: none; }
+.mk-back { width: 64px; padding-left: 23px; justify-items: start; color: var(--mk-ink); }
+html[data-focus] .mk-page { margin-left: 64px; padding-left: 0; padding-top: 28px; padding-bottom: 48px; max-width: 1480px; }
 @media (max-width: 768px) {
-  .mk-back { width: 56px; background: none; border: 0; }
-  .mk-bar { margin: 0; padding: 0 var(--mk-edge) 0 56px; min-height: 56px; background: #fff; border-bottom: 1px solid var(--mk-line); }
-  html[data-focus] .mk-page { margin-left: 0; }
-  html[data-focus] .ms-footer { margin-left: var(--mk-edge); }
-  html[data-focus] .mk-title { margin-top: 16px; padding: 18px; gap: 14px; }
-  .mk-title { align-items: start; }
-  .mk-avatar { width: 48px; height: 48px; border-radius: 15px; }
+  .mk-back { position: absolute; width: 60px; height: 60px; padding-left: 4px; }
+  html[data-focus] .mk-page { margin-left: 0; padding-left: var(--mk-edge); padding-top: 60px; }
 }
 
 /* Surfaces */
@@ -146,14 +129,12 @@ a.mk-card:hover { background: #fafafa; border-color: #d1d5db; transform: transla
 /* Color and play: orange for the main action and small parts, mint for games. Never for borders or large areas. */
 :root { --mk-accent: #f37021; --mk-accent-hover: #ff8236; --mk-accent-soft: #fff1e8; --mk-accent-text: #b4480a; --mk-play: #81d8d0; --mk-play-soft: #e3f6f4; --mk-play-text: #0f5f58; }
 .mk-btn-go, .mk-card-hero .mk-btn-go, .mk-urlform .mk-btn-go, .mk-handover .mk-btn-go, .mk-bonus section:first-child .mk-btn-go { background: var(--mk-accent); border-color: var(--mk-accent); color: var(--mk-ink); }
-.mk-btn-go:hover:not(:disabled), .mk-card-hero .mk-btn-go:hover, .mk-handover .mk-btn-go:hover:not(:disabled), .mk-bonus section:first-child .mk-btn-go:hover:not(:disabled) { background: var(--mk-accent-hover); border-color: var(--mk-accent-hover); color: var(--mk-ink); transform: translateY(-2px); box-shadow: 0 8px 18px rgb(243 112 33 / 0.28); }
+.mk-btn-go:hover:not(:disabled), .mk-card-hero .mk-btn-go:hover, .mk-handover .mk-btn-go:hover:not(:disabled), .mk-bonus section:first-child .mk-btn-go:hover:not(:disabled) { background: var(--mk-accent-hover); border-color: var(--mk-accent-hover); color: var(--mk-ink); }
 .mk-btn:active:not(:disabled), .mk-open:active { transform: scale(0.96); }
 .mk-btn.is-done, .mk-btn.is-done:hover:not(:disabled) { background: var(--mk-play); border-color: var(--mk-play); color: var(--mk-ink); animation: mk-pop 0.32s cubic-bezier(0.3, 1.6, 0.6, 1); }
 @keyframes mk-pop { 40% { transform: scale(1.07); } }
-.mk-icon-box, .mk-avatar { border-color: transparent; background: var(--mk-accent-soft); color: var(--mk-accent-text); transition: background 180ms ease, color 180ms ease, transform 320ms cubic-bezier(0.3, 1.8, 0.5, 1); }
-.mk-pill { border-color: transparent; background: var(--mk-accent-soft); color: #93390a; }
-.is-play .mk-icon-box, .is-play .mk-avatar { background: var(--mk-play-soft); color: var(--mk-play-text); }
-.is-play .mk-pill { background: var(--mk-play-soft); color: var(--mk-play-text); }
+.mk-icon-box { border-color: transparent; background: var(--mk-accent-soft); color: var(--mk-accent-text); transition: background 180ms ease, color 180ms ease, transform 320ms cubic-bezier(0.3, 1.8, 0.5, 1); }
+.is-play .mk-icon-box { background: var(--mk-play-soft); color: var(--mk-play-text); }
 a.mk-card:hover .mk-icon-box, a.mk-card:focus-visible .mk-icon-box { background: var(--mk-accent); color: var(--mk-ink); transform: rotate(-9deg) scale(1.12); }
 .is-play a.mk-card:hover .mk-icon-box, .is-play a.mk-card:focus-visible .mk-icon-box { background: var(--mk-play); color: var(--mk-ink); }
 .mk-open { transition: background 180ms ease, border-color 180ms ease, gap 180ms ease, color 180ms ease; }
