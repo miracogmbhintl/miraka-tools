@@ -3,6 +3,7 @@ import CodeEditor from '@uiw/react-textarea-code-editor';
 import { Download, RotateCcw } from 'lucide-react';
 import { downloadBlob, store } from '../lib/browser';
 import { CopyButton, Panel, Segmented, Stage, Workbench } from './kit';
+import { t } from '../lib/i18n';
 
 const START = `<!DOCTYPE html>
 <html lang="en">
@@ -62,7 +63,7 @@ export default function HTMLPreviewTool() {
       const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
       if (!blob) throw new Error('empty');
       downloadBlob(blob, 'preview.png');
-    } catch { setError('The image could not be created. Images from other websites or very new CSS colors such as oklch() can cause this.'); }
+    } catch { setError(t('The image could not be created. Images from other websites or very new CSS colors such as oklch() can cause this.')); }
     setBusy(false);
   };
 
@@ -70,19 +71,19 @@ export default function HTMLPreviewTool() {
     <Workbench
       wide
       controls={
-        <Panel title="HTML" action={<div style={{ display: 'flex', gap: 8 }}><CopyButton text={code} className="mk-btn mk-btn-quiet mk-btn-small" /><button type="button" className="mk-btn mk-btn-quiet mk-btn-small" onClick={() => { if (code === START || confirm('Replace your HTML with the starting example?')) setCode(START); }}><RotateCcw size={15} />Start over</button></div>}>
-          <div className="mk-editor"><CodeEditor value={code} language="html" aria-label="HTML code" onChange={(e) => setCode(e.target.value)} padding={16} data-color-mode="light" style={{ fontSize: 13, lineHeight: 1.6, fontFamily: 'var(--mk-code)', backgroundColor: '#fff', minHeight: '100%' }} /></div>
-          <p className="mk-hint">Your last version is saved in this browser.</p>
+        <Panel title={t('HTML')} action={<div style={{ display: 'flex', gap: 8 }}><CopyButton text={code} className="mk-btn mk-btn-quiet mk-btn-small" /><button type="button" className="mk-btn mk-btn-quiet mk-btn-small" onClick={() => { if (code === START || confirm('Replace your HTML with the starting example?')) setCode(START); }}><RotateCcw size={15} />{t('Start over')}</button></div>}>
+          <div className="mk-editor"><CodeEditor value={code} language="html" aria-label={t('HTML code')} onChange={(e) => setCode(e.target.value)} padding={16} data-color-mode="light" style={{ fontSize: 13, lineHeight: 1.6, fontFamily: 'var(--mk-code)', backgroundColor: '#fff', minHeight: '100%' }} /></div>
+          <p className="mk-hint">{t('Your last version is saved in this browser.')}</p>
           <div className="mk-actions">
-            <button type="button" className="mk-btn" onClick={() => downloadBlob(new Blob([code], { type: 'text/html;charset=utf-8' }), 'index.html')}><Download size={18} />Download HTML</button>
-            <button type="button" className="mk-btn mk-btn-quiet" disabled={busy} onClick={savePng}><Download size={18} />{busy ? 'Creating PNG' : 'Download PNG'}</button>
+            <button type="button" className="mk-btn" onClick={() => downloadBlob(new Blob([code], { type: 'text/html;charset=utf-8' }), 'index.html')}><Download size={18} />{t('Download HTML')}</button>
+            <button type="button" className="mk-btn mk-btn-quiet" disabled={busy} onClick={savePng}><Download size={18} />{busy ? t('Creating PNG') : t('Download PNG')}</button>
           </div>
           {error && <p className="mk-error" role="alert">{error}</p>}
         </Panel>
       }
     >
-      <Segmented label="Preview width" value={width} onChange={setWidth} options={[{ value: '390', label: 'Phone' }, { value: '768', label: 'Tablet' }, { value: '1280', label: 'Desktop' }, { value: 'full', label: 'Fill' }]} />
-      <Stage><div className="mk-preview-wrap"><iframe ref={frame} title="Live preview" srcDoc={shown} onLoad={onLoad} style={{ width: width === 'full' ? '100%' : `${width}px` }} /></div></Stage>
+      <Segmented label={t('Preview width')} value={width} onChange={setWidth} options={[{ value: '390', label: t('Phone') }, { value: '768', label: t('Tablet') }, { value: '1280', label: t('Desktop') }, { value: 'full', label: t('Fill') }]} />
+      <Stage><div className="mk-preview-wrap"><iframe ref={frame} title={t('Live preview')} srcDoc={shown} onLoad={onLoad} style={{ width: width === 'full' ? '100%' : `${width}px` }} /></div></Stage>
     </Workbench>
   );
 }

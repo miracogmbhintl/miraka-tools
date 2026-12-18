@@ -1,10 +1,14 @@
 ---
 import Main from '../layouts/main.astro';
+import { langOf, localHref, translator } from '../lib/i18n';
+
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
 ---
 
-<Main title="Page not found | Miraka Tools" description="This page does not exist." noindex>
+<Main title={`${t('This page does not exist')} | Miraka Tools`} description={t('This page does not exist')} noindex>
   <div class="mk-title">
-    <h1>This page does not exist</h1>
-    <p>The address may have changed. Every tool is listed on the <a class="mk-link" href="/">home page</a>.</p>
+    <h1>{t('This page does not exist')}</h1>
+    <p>{t('The address may have changed.')} <a class="mk-link" href={localHref('/', lang)}>{t('See all tools')}</a></p>
   </div>
 </Main>

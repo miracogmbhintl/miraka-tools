@@ -3,55 +3,80 @@ import { QRCodeSVG } from 'qrcode.react';
 import Main from '../layouts/main.astro';
 import { baseUrl } from '../lib/base-url';
 import { buildScale } from '../lib/color';
-import { tools } from '../lib/tools';
+import { langOf, localHref, translator } from '../lib/i18n';
+import { groups, tools } from '../lib/tools';
 
-const [hero, ...rest] = tools;
-const cards = rest.filter((t) => !t.game);
-const games = rest.filter((t) => t.game);
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const href = (h: string) => `${baseUrl}${localHref(h, lang)}`;
+const hero = tools[0];
 const scale = buildScale('#F37021');
+const abs = (h: string) => new URL(localHref(h, lang), Astro.url.origin).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${abs('/')}#website`, name: 'Miraka Tools', url: abs('/'), inLanguage: lang === 'de' ? 'de-CH' : 'en', publisher: { '@type': 'Organization', '@id': 'https://miraka.ch/#organization', name: 'Miraka & Co.', url: 'https://miraka.ch/' } },
+    { '@type': 'ItemList', name: 'Miraka Tools', itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: t(x.name), url: abs(x.href) })) },
+  ],
+};
 ---
 
-<Main title="Miraka Tools | Free utilities for web, design and marketing" description="Website check, QR codes, image compression, color palettes, meta tags and campaign links. Free, without an account.">
+<Main title={`Miraka Tools | ${t('Free tools for websites, design and office')}`} description={t('Website check, Swiss QR-bill, AI prompts, QR codes, images and colors. Free, without an account.')} schema={schema}>
   <h1 class="mk-home-title">Miraka Tools</h1>
-  <p class="mk-home-lead">Utilities for everyday digital work. Free, without an account.</p>
+  <p class="mk-home-lead">{t('Utilities for everyday digital work. Free, without an account.')}</p>
 
-  <div class="mk-cards">
-    <section class="mk-card mk-card-hero">
-      <h2>{hero.name}</h2>
-      <p>{hero.summary}</p>
-      <form action={`${baseUrl}${hero.href}`} method="get">
-        <label class="mk-sr" for="home-url">Website address</label>
-        <input id="home-url" class="mk-input" name="url" placeholder="yourcompany.ch" autocomplete="url" inputmode="url" autocapitalize="none" required />
-        <button class="mk-btn" type="submit">Check website</button>
-      </form>
+  {groups.filter((g) => g !== 'Take a break').map((g) => (
+    <section class="mk-section">
+      <h2>{t(g)}</h2>
+      <div class="mk-cards">
+        {g === hero.group && (
+          <div class="mk-card mk-card-hero">
+            <h3>{t(hero.name)}</h3>
+            <p>{t(hero.summary)}</p>
+            <form action={href(hero.href)} method="get">
+              <label class="mk-sr" for="home-url">{t('Website address')}</label>
+              <input id="home-url" class="mk-input" name="url" placeholder={t('yourcompany.ch')} autocomplete="url" inputmode="url" autocapitalize="none" required />
+              <button class="mk-btn" type="submit">{t('Check website')}</button>
+            </form>
+          </div>
+        )}
+        {tools.filter((x) => x.group === g && x !== hero).map((x) => (
+          <a class="mk-card" href={href(x.href)}>
+            <h3>{t(x.name)}</h3>
+            <p>{t(x.summary)}</p>
+            <div class="mk-card-art" aria-hidden="true">
+              {x.question && <div class="mk-chat"><span>{t(x.question[0])}</span><span>{t(x.question[1])}</span></div>}
+              {x.href === '/qr' && <QRCodeSVG value="https://miraka.ch" size={76} fgColor="#1A1A1A" />}
+              {x.href === '/qr-bill' && (
+                <svg height="76" viewBox="0 0 172 76" fill="none" stroke="#1A1A1A" stroke-width="3"><path d="M1.5 1.5h169v73H1.5z" /><path d="M52 2v72" stroke-dasharray="5 5" /><path d="M64 14h40v40H64z" fill="#1A1A1A" /><path d="M84 26v16M76 34h16" stroke="#fff" stroke-width="5" /><path d="M114 18h44M114 30h30M12 18h28M12 30h20" /><path d="M114 48h34v12h-34z" fill="#F37021" stroke="none" /></svg>
+              )}
+              {x.href === '/email-signature' && (
+                <svg height="66" viewBox="0 0 220 66"><circle cx="30" cy="33" r="28" fill="#1A1A1A" /><path d="M72 4h5v58h-5z" fill="#F37021" /><path d="M90 8h96v12H90zM90 30h70v7H90zM90 46h120v7H90z" fill="#1A1A1A" /></svg>
+              )}
+              {x.href === '/brand-kit' && (
+                <svg height="70" viewBox="0 0 170 70"><path d="M0 0h110v70H0z" fill="#F37021" /><path d="M14 16h52v12H14zM14 40h78v6H14zM14 52h60v6H14z" fill="#1A1A1A" /><circle cx="135" cy="35" r="33" fill="#1A1A1A" /></svg>
+              )}
+              {x.href === '/image-compressor' && (
+                <svg height="76" viewBox="0 0 150 76" fill="none" stroke="#1A1A1A" stroke-width="3"><rect x="1.5" y="1.5" width="98" height="73" /><path d="M2 60l28-26 22 20 16-13 31 28" /><circle cx="74" cy="22" r="7" fill="#F37021" stroke="none" /><rect x="112" y="46" width="36.5" height="28.5" fill="#F37021" /></svg>
+              )}
+              {x.href === '/color-picker' && <div style="display:flex;width:100%;height:44px">{scale.map((s) => <i style={`flex:1;background:${s.hex}`} />)}</div>}
+              {x.href === '/image-color-picker' && (
+                <svg height="60" viewBox="0 0 210 60">{['#1A1A1A', '#F37021', '#FFB083', '#81D8D0', '#3D0800'].map((c, i) => <circle cx={30 + i * 37} cy="30" r="30" fill={c} />)}</svg>
+              )}
+              {x.href === '/meta-tags' && (
+                <svg height="62" viewBox="0 0 220 62"><rect width="90" height="8" y="2" fill="#BDBABB" /><rect width="200" height="15" y="18" fill="#1A1A1A" /><rect width="220" height="8" y="42" fill="#BDBABB" /><rect width="150" height="8" y="54" fill="#BDBABB" /></svg>
+              )}
+              {x.href === '/campaign-links' && <code style="font-size:13px;line-height:1.6;overflow-wrap:anywhere">miraka.ch/?utm_source=<mark style="background:#F37021">linkedin</mark>&amp;utm_medium=<mark style="background:#F37021">social</mark></code>}
+              {x.href === '/html' && <code style="font-size:26px;font-weight:700">&lt;h1&gt;<span style="background:#F37021">Hello</span>&lt;/h1&gt;</code>}
+            </div>
+          </a>
+        ))}
+      </div>
     </section>
-
-    {cards.map((t) => (
-      <a class:list={['mk-card', t.href === '/seo-setup' && 'mk-card-row']} href={`${baseUrl}${t.href}`}>
-        <h2>{t.name}</h2>
-        <p>{t.summary}</p>
-        <div class="mk-card-art" aria-hidden="true">
-          {t.href === '/qr' && <QRCodeSVG value="https://miraka.ch" size={76} fgColor="#1A1A1A" />}
-          {t.href === '/seo-setup' && <div class="mk-chat"><span>Who are your best customers?</span><span>Homeowners in Basel</span></div>}
-          {t.href === '/image-compressor' && (
-            <svg height="76" viewBox="0 0 150 76" fill="none" stroke="#1A1A1A" stroke-width="3"><rect x="1.5" y="1.5" width="98" height="73" /><path d="M2 60l28-26 22 20 16-13 31 28" /><circle cx="74" cy="22" r="7" fill="#F37021" stroke="none" /><rect x="112" y="46" width="36.5" height="28.5" fill="#F37021" /></svg>
-          )}
-          {t.href === '/color-picker' && <div style="display:flex;width:100%;height:44px">{scale.map((s) => <i style={`flex:1;background:${s.hex}`} />)}</div>}
-          {t.href === '/image-color-picker' && (
-            <svg height="60" viewBox="0 0 210 60">{['#1A1A1A', '#F37021', '#FFB083', '#81D8D0', '#3D0800'].map((c, i) => <circle cx={30 + i * 37} cy="30" r="30" fill={c} />)}</svg>
-          )}
-          {t.href === '/meta-tags' && (
-            <svg height="62" viewBox="0 0 220 62"><rect width="90" height="8" y="2" fill="#BDBABB" /><rect width="200" height="15" y="18" fill="#1A1A1A" /><rect width="220" height="8" y="42" fill="#BDBABB" /><rect width="150" height="8" y="54" fill="#BDBABB" /></svg>
-          )}
-          {t.href === '/campaign-links' && <code style="font-size:13px;line-height:1.6;overflow-wrap:anywhere">miraka.ch/?utm_source=<mark style="background:#F37021">linkedin</mark>&amp;utm_medium=<mark style="background:#F37021">social</mark></code>}
-          {t.href === '/html' && <code style="font-size:26px;font-weight:700">&lt;h1&gt;<span style="background:#F37021">Hello</span>&lt;/h1&gt;</code>}
-        </div>
-      </a>
-    ))}
-  </div>
+  ))}
 
   <section class="mk-games">
-    <h2>Take a break</h2>
-    {games.map((t) => <a class="mk-game-link" href={`${baseUrl}${t.href}`}><strong>{t.name}</strong>{t.summary}</a>)}
+    <h2>{t('Take a break')}</h2>
+    {tools.filter((x) => x.group === 'Take a break').map((x) => <a class="mk-game-link" href={href(x.href)}><strong>{t(x.name)}</strong>{t(x.summary)}</a>)}
   </section>
 </Main>

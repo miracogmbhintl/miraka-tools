@@ -1,0 +1,8 @@
+---
+import Tool from '../layouts/tool.astro';
+import PromptHelperTool from '../components/PromptHelperTool';
+---
+
+<Tool href="/offer-helper">
+  <PromptHelperTool client:only="react" id="offer" />
+</Tool>

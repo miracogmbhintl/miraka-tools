@@ -15,7 +15,7 @@ Return JSON with exactly these keys:
 "textSuggestions":[{"location":"","currentText":"exact text from the page","suggestedText":"","reason":""}]}
 Give 3 to 5 nextMoves ordered by impact. Give at most 4 textSuggestions, only where the new text is clearly better.`;
 
-export async function analyzeWithAI(page: PageFacts, paragraphs: string[], findings: Finding[], apiKey: string, model: string): Promise<Analysis> {
+export async function analyzeWithAI(page: PageFacts, paragraphs: string[], findings: Finding[], apiKey: string, model: string, lang: 'en' | 'de' = 'en'): Promise<Analysis> {
   const content = JSON.stringify({
     url: page.url, title: page.title, description: page.description, headings: page.headings,
     text: paragraphs.map((p) => p.slice(0, 400)).slice(0, 20),
@@ -25,7 +25,7 @@ export async function analyzeWithAI(page: PageFacts, paragraphs: string[], findi
     method: 'POST',
     signal: AbortSignal.timeout(45_000),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content }] }),
+    body: JSON.stringify({ model, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: lang === 'de' ? SYSTEM.replace('Write in English', 'Write in Swiss Standard German (no ß)').replace('"Not stated on this page"', '"Auf dieser Seite nicht angegeben"') : SYSTEM }, { role: 'user', content }] }),
   });
   if (!res.ok) throw new Error(`OpenAI answered ${res.status}`);
   const data = obj(await res.json());
@@ -33,7 +33,7 @@ export async function analyzeWithAI(page: PageFacts, paragraphs: string[], findi
 
   return {
     snapshot: ([['Business', 'businessName'], ['Industry', 'industry'], ['Audience', 'audience'], ['Offer', 'offer'], ['Pricing', 'pricing'], ['Main action', 'mainAction']] as const)
-      .map(([label, key]) => ({ label, value: text(raw[key]) || 'Not stated on this page' })),
+      .map(([label, key]) => ({ label, value: text(raw[key]) || (lang === 'de' ? 'Auf dieser Seite nicht angegeben' : 'Not stated on this page') })),
     strengths: list(raw.strengths).map((s) => text(s)).filter(Boolean).slice(0, 5),
     weaknesses: list(raw.weaknesses).map((s) => text(s)).filter(Boolean).slice(0, 5),
     nextMoves: list(raw.nextMoves).map(obj).map((m) => {

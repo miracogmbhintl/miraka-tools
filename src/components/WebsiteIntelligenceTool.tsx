@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, CircleX, FileText } from 'lucide-react';
 import { baseUrl } from '../lib/base-url';
 import { queryParam, toWebUrl } from '../lib/browser';
-import { buildReport } from '../lib/report';
+import { handover } from '../lib/handover';
+import { buildReport, reportText } from '../lib/report';
 import type { AnalyzeResponse, Finding } from '../lib/audit-types';
 import { CopyButton, Panel, Stage } from './kit';
+import { lang, localHref, t } from '../lib/i18n';
 
 const GROUPS: Finding['group'][] = ['Search', 'Sharing', 'Visitors', 'Technical'];
 const ORDER = { fail: 0, warn: 1, pass: 2 };
 const ICON = {
-  pass: <CircleCheck size={22} color="#13795B" aria-label="OK" />,
-  warn: <CircleAlert size={22} color="#B34700" aria-label="Improve" />,
-  fail: <CircleX size={22} color="#B3263F" aria-label="Fix" />,
+  pass: <CircleCheck size={22} color="#13795B" aria-label={t('OK')} />,
+  warn: <CircleAlert size={22} color="#B34700" aria-label={t('Improve')} />,
+  fail: <CircleX size={22} color="#B3263F" aria-label={t('Fix')} />,
 };
 
 export default function WebsiteIntelligenceTool() {
@@ -23,17 +25,17 @@ export default function WebsiteIntelligenceTool() {
 
   const check = async (input: string) => {
     const target = toWebUrl(input);
-    if (!target) { setError('Enter a web address, for example miraka.ch'); return; }
+    if (!target) { setError(t('Enter a web address, for example miraka.ch')); return; }
     const id = ++run.current;
     setBusy(true); setError(null); setResult(null);
     try {
-      const res = await fetch(`${baseUrl}/api/analyze-website`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target.href }) });
+      const res = await fetch(`${baseUrl}/api/analyze-website`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target.href, lang }) });
       const data = (await res.json().catch(() => null)) as (AnalyzeResponse & { error?: string }) | null;
       if (id !== run.current) return;
-      if (!res.ok || !data) setError(data?.error ?? 'The check failed. Try again in a moment.');
-      else setResult(data);
+      if (!res.ok || !data) setError(data?.error ?? t('The check failed. Try again in a moment.'));
+      else { setResult(data); handover.set({ label: t('Attach this website report'), text: reportText(data) }); }
     } catch {
-      if (id === run.current) setError('No connection to the server. Check your internet connection and try again.');
+      if (id === run.current) setError(t('No connection to the server. Check your internet connection and try again.'));
     }
     if (id === run.current) setBusy(false);
   };
@@ -46,7 +48,7 @@ export default function WebsiteIntelligenceTool() {
   const openReport = () => {
     if (!result) return;
     const win = window.open('', '_blank');
-    if (!win) { setError('Your browser blocked the report window. Allow pop-ups for this page and try again.'); return; }
+    if (!win) { setError(t('Your browser blocked the report window. Allow pop-ups for this page and try again.')); return; }
     win.document.write(buildReport(result));
     win.document.close();
     const logo = win.document.querySelector('img');
@@ -58,13 +60,13 @@ export default function WebsiteIntelligenceTool() {
   return (
     <>
       <form className="mk-urlform" onSubmit={(e) => { e.preventDefault(); void check(url); }}>
-        <label className="mk-sr" htmlFor="site-url">Website address</label>
-        <input id="site-url" className="mk-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="yourcompany.ch" inputMode="url" autoCapitalize="none" autoComplete="url" aria-invalid={!!error} />
-        <button className="mk-btn" type="submit" disabled={busy}>{busy && <span className="mk-busy" aria-hidden />}{busy ? 'Checking' : 'Check website'}</button>
+        <label className="mk-sr" htmlFor="site-url">{t('Website address')}</label>
+        <input id="site-url" className="mk-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('yourcompany.ch')} inputMode="url" autoCapitalize="none" autoComplete="url" aria-invalid={!!error} />
+        <button className="mk-btn" type="submit" disabled={busy}>{busy && <span className="mk-busy" aria-hidden />}{busy ? t('Checking') : t('Check website')}</button>
       </form>
       <div aria-live="polite" style={{ marginTop: 10 }}>
         {error && <p className="mk-error">{error}</p>}
-        {busy && <p className="mk-hint">Reading the page and running the checks. With the written assessment this can take up to a minute.</p>}
+        {busy && <p className="mk-hint">{t('Reading the page and running the checks. With the written assessment this can take up to a minute.')}</p>}
       </div>
       {result && <Report data={result} onPrint={openReport} />}
     </>
@@ -80,13 +82,12 @@ function Report({ data, onPrint }: { data: AnalyzeResponse; onPrint: () => void 
       <Stage className="mk-verdict">
         <div>
           <h2>{new URL(page.url).hostname.replace(/^www\./, '')}</h2>
-          <p style={{ fontSize: 18, marginTop: 8 }}>{passed} of {findings.length} checks passed. {passed === findings.length ? 'Nothing to fix.' : `Start with: ${sorted[0].label.toLowerCase()}.`}</p>
+          <p style={{ fontSize: 18, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: passed, max: findings.length })}{' '}{passed === findings.length ? t('Nothing to fix.') : t('Start with: {name}.', { name: sorted[0].label })}</p>
         </div>
         <div className="mk-tally" aria-hidden>{[...sorted].reverse().map((f) => <i key={f.id} className={f.status} />)}</div>
         <div className="mk-actions" style={{ justifyContent: 'flex-start' }}>
-          <button type="button" className="mk-btn" style={{ flex: '0 1 auto' }} onClick={onPrint}><FileText size={18} />Save report as PDF</button>
-          <a className="mk-btn mk-btn-quiet" style={{ flex: '0 1 auto' }} href={`${baseUrl}/seo-setup?url=${encodeURIComponent(page.url)}`}>Fix it with your own AI</a>
-          <a className="mk-btn mk-btn-quiet" style={{ flex: '0 1 auto' }} href="https://miraka.ch/contact" target="_blank" rel="noopener">Ask Miraka for a review</a>
+          <button type="button" className="mk-btn" style={{ flex: '0 1 auto' }} onClick={onPrint}><FileText size={18} />{t('Save report as PDF')}</button>
+          <a className="mk-btn mk-btn-quiet" style={{ flex: '0 1 auto' }} href={`${baseUrl}${localHref('/seo-setup')}?url=${encodeURIComponent(page.url)}`}>{t('Fix it with your own AI')}</a>
         </div>
       </Stage>
 
@@ -95,32 +96,32 @@ function Report({ data, onPrint }: { data: AnalyzeResponse; onPrint: () => void 
       {analysis && (
         <>
           <div className="mk-report-cols">
-            <Panel title="At a glance"><dl className="mk-facts">{analysis.snapshot.map((s) => [<dt key={s.label}>{s.label}</dt>, <dd key={s.label + 'v'}>{s.value}</dd>])}</dl></Panel>
-            <Panel title="Next moves"><ul className="mk-list">{analysis.nextMoves.map((m) => <li key={m.title}><strong>{m.title}</strong><p>{m.description}</p><p className="mk-hint">Priority: {m.priority}</p></li>)}</ul></Panel>
-            <Panel title="What works"><ul className="mk-list">{analysis.strengths.map((s) => <li key={s}>{s}</li>)}</ul></Panel>
-            <Panel title="What holds the page back"><ul className="mk-list">{analysis.weaknesses.map((s) => <li key={s}>{s}</li>)}</ul></Panel>
+            <Panel title={t('At a glance')}><dl className="mk-facts">{analysis.snapshot.map((s) => [<dt key={s.label}>{t(s.label)}</dt>, <dd key={s.label + 'v'}>{s.value}</dd>])}</dl></Panel>
+            <Panel title={t('Next moves')}><ul className="mk-list">{analysis.nextMoves.map((m) => <li key={m.title}><strong>{m.title}</strong><p>{m.description}</p><p className="mk-hint">{t('Priority:')}{' '}{t(m.priority)}</p></li>)}</ul></Panel>
+            <Panel title={t('What works')}><ul className="mk-list">{analysis.strengths.map((s) => <li key={s}>{s}</li>)}</ul></Panel>
+            <Panel title={t('What holds the page back')}><ul className="mk-list">{analysis.weaknesses.map((s) => <li key={s}>{s}</li>)}</ul></Panel>
           </div>
           {analysis.textSuggestions.length > 0 && (
-            <Panel title="Text suggestions">
-              <ul className="mk-list">{analysis.textSuggestions.map((t) => (
-                <li key={t.location + t.suggestedText} style={{ display: 'grid', gap: 6 }}>
-                  <strong>{t.location}</strong><p className="mk-hint">Now: {t.currentText}</p><p>Suggested: {t.suggestedText}</p><p className="mk-hint">{t.reason}</p>
-                  <div><CopyButton text={t.suggestedText} label="Copy suggestion" className="mk-btn mk-btn-quiet mk-btn-small" /></div>
+            <Panel title={t('Text suggestions')}>
+              <ul className="mk-list">{analysis.textSuggestions.map((x) => (
+                <li key={x.location + x.suggestedText} style={{ display: 'grid', gap: 6 }}>
+                  <strong>{x.location}</strong><p className="mk-hint">{t('Now:')}{' '}{x.currentText}</p><p>{t('Suggested:')}{' '}{x.suggestedText}</p><p className="mk-hint">{x.reason}</p>
+                  <div><CopyButton text={x.suggestedText} label={t('Copy suggestion')} className="mk-btn mk-btn-quiet mk-btn-small" /></div>
                 </li>))}
               </ul>
             </Panel>
           )}
-          <p className="mk-hint">This assessment was written by AI from the text of one page. Review it before you act on it.</p>
+          <p className="mk-hint">{t('This assessment was written by AI from the text of one page. Review it before you act on it.')}</p>
         </>
       )}
 
       <div className="mk-report-cols">
         {GROUPS.map((g) => (
-          <Panel key={g} title={g}>
+          <Panel key={g} title={t(g)}>
             <ul className="mk-list">{sorted.filter((f) => f.group === g).map((f) => (
               <li key={f.id} className="mk-finding">{ICON[f.status]}<div><strong>{f.label}</strong><p className="mk-hint">{f.found}</p>{f.fix && <p>{f.fix}</p>}</div></li>))}
             </ul>
-            {g === 'Sharing' && <a className="mk-link" href={`${baseUrl}/meta-tags?url=${encodeURIComponent(page.url)}`}>Preview and fix these tags</a>}
+            {g === 'Sharing' && <a className="mk-link" href={`${baseUrl}${localHref('/meta-tags')}?url=${encodeURIComponent(page.url)}`}>{t('Preview and fix these tags')}</a>}
           </Panel>
         ))}
       </div>

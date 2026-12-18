@@ -111,3 +111,53 @@ test('SEO prompt contains only the chosen tasks and fences website text', async 
   const all = buildSeoPrompt({ ...base, tasks: seoTasks.map((t) => t.id), page, findings });
   console.log('longest prompt', all.length);
 });
+
+const fill = { name: 'Muster AG', street: 'Bahnhofstrasse', number: '1', zip: '8000', city: 'Zürich', country: 'ch' };
+const nobody = { name: '', street: '', number: '', zip: '', city: '', country: 'CH' };
+const bill = { iban: 'CH93 0076 2011 6238 5295 7', creditor: fill, debtor: nobody, currency: 'CHF' as const, amount: "1'949.75", reference: '2027-014'.replace('-', ''), message: 'Danke' };
+
+test('QR-bill: references, amounts and rules', async () => {
+  const { checkBill, makeReference, parseAmount } = await import('../src/lib/qr-bill.ts');
+  const ok = checkBill(bill);
+  assert.deepEqual(ok.errors, {});
+  assert.equal(ok.data!.amount, 1949.75);
+  assert.match(ok.data!.reference!, /^RF\d{2}2027014$/);
+  assert.equal(ok.data!.creditor.country, 'CH');
+  assert.equal(ok.data!.debtor, undefined);
+  const qr = 'CH4431999123000889012';
+  assert.equal(makeReference(qr, '21 00000 00003 13947 14300 09017'), '210000000003139471430009017');
+  assert.equal(makeReference(qr, '21000000000313947143000901'), '210000000003139471430009017');
+  assert.equal(makeReference(qr, '210000000003139471430009018'), null);
+  assert.ok(checkBill({ ...bill, iban: qr, reference: '' }).errors.reference);
+  assert.ok(checkBill({ ...bill, iban: qr, currency: 'EUR' }).errors.iban, 'no QR-IBAN for euros');
+  assert.ok(checkBill({ ...bill, iban: 'DE89370400440532013000' }).errors.iban);
+  assert.ok(checkBill({ ...bill, iban: 'CH9300762011623852958' }).errors.iban);
+  assert.ok(checkBill({ ...bill, debtor: { ...nobody, name: 'X' } }).errors.debtor);
+  assert.equal(parseAmount('12,5'), 12.5); assert.equal(parseAmount('12.345'), null); assert.equal(parseAmount('-5'), null);
+  assert.ok(checkBill({ ...bill, amount: '0' }).errors.amount);
+});
+
+test('signature escapes input and drops unsafe links', async () => {
+  const { buildSignature } = await import('../src/lib/signature.ts');
+  const { html, text } = buildSignature({ person: 'Ana <b>', role: '', company: 'A & B', street: '', place: '', phone: '+41 61 000 00 00', mobile: '', email: 'a@b.ch', website: 'javascript:alert(1)', logoUrl: 'javascript:alert(1)', color: '#F37021', note: '', layout: 'side' });
+  assert.ok(!/<b>\s*<\/b>|javascript:/i.test(html)); assert.match(html, /Ana &#60;b&#62;/); assert.match(html, /tel:\+41610000000/); assert.match(text, /A & B/);
+});
+
+test('every helper prompt interviews first and contains only chosen parts', async () => {
+  const { helpers, buildHelperPrompt } = await import('../src/lib/helper-prompts.ts');
+  for (const h of Object.values(helpers)) {
+    const p = buildHelperPrompt(h, { [h.fields[0].id]: 'Dach AG' }, [h.topics[0].id], 'German');
+    assert.match(p, /interview me first/); assert.match(p, /Talk to me in German/); assert.match(p, /Dach AG/);
+    assert.ok(!p.includes(h.topics[1].deliver));
+  }
+});
+
+test('texts are translated and keep their placeholders', async () => {
+  const { de } = await import('../src/lib/de.ts');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const files = readdirSync('src', { recursive: true }).map(String).filter((f) => /\.(tsx|ts|astro)$/.test(f) && !/site-components|components\/ui|i18n/.test(f));
+  const missing = files.flatMap((f) => [...readFileSync(`src/${f}`, 'utf8').matchAll(/(?<![\w.])t\('((?:[^'\\]|\\.)+)'/g)].map((m) => m[1].replace(/\\'/g, "'"))).filter((k) => !(k in de));
+  assert.deepEqual(missing, []);
+  const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+  for (const [a, b] of Object.entries(de)) assert.equal(vars(a), vars(b), a);
+});

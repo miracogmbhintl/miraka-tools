@@ -1,6 +1,6 @@
 # Miraka Tools
 
-Elf Werkzeuge für Web, Design und Marketing. Astro, React und Cloudflare Workers. Designregeln: [DESIGN.md](DESIGN.md).
+19 Werkzeuge auf Deutsch und Englisch für Web, Design und Marketing. Astro, React und Cloudflare Workers. Designregeln: [DESIGN.md](DESIGN.md).
 
 ## Lokal starten
 
@@ -22,7 +22,16 @@ npm run build
 
 ## Veröffentlichen
 
-Einmalig den Schlüssel online hinterlegen: `npx wrangler secret put OPENAI_API_KEY`. Danach `bash .wrangler-deploy.sh`.
+Einmalig online hinterlegen, jeweils mit `npx wrangler secret put NAME`:
+
+| Name | Wofür |
+|---|---|
+| `OPENAI_API_KEY` | schriftliche Einschätzung im Website-Check |
+| `RESEND_API_KEY` | Anfrageformular (Konto bei resend.com) |
+| `CONTACT_FROM` | Absender, zum Beispiel `Miraka Tools <tools@miraka.ch>`. Die Domain muss bei Resend bestätigt sein. |
+| `CONTACT_TO` | Empfänger, freiwillig. Standard: office@miraka.ch |
+
+Danach `bash .wrangler-deploy.sh`. Ohne Resend bietet das Formular eine vorausgefüllte E-Mail an.
 
 Der Worker heisst in `wrangler.jsonc` weiterhin `astro`. Wer den Namen ändert, legt bei Cloudflare einen neuen Worker an.
 

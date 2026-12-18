@@ -3,52 +3,71 @@ import '@fontsource-variable/inter-tight';
 import '../styles/global.css';
 import Analytics from './analytics.astro';
 import { baseUrl } from '../lib/base-url';
-import { tools } from '../lib/tools';
+import { langOf, localHref, translator } from '../lib/i18n';
+import { groups, tools } from '../lib/tools';
 
-interface Props { title: string; description: string; noindex?: boolean }
-const { title, description, noindex } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; schema?: object }
+const { title, description, noindex, schema } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const canonical = new URL(path, Astro.url.origin).href;
+const lang = langOf(path);
+const t = translator(lang);
+const base = lang === 'de' ? path.slice(3) || '/' : path;
+const abs = (p: string) => new URL(p, Astro.url.origin).href;
+const other = lang === 'de' ? 'en' : 'de';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang === 'de' ? 'de-CH' : 'en'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={abs(path)} />
+        <link rel="alternate" hreflang="en" href={abs(localHref(base, 'en'))} />
+        <link rel="alternate" hreflang="de" href={abs(localHref(base, 'de'))} />
+        <link rel="alternate" hreflang="x-default" href={abs(localHref(base, 'en'))} />
+      </>
+    )}
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Miraka Tools" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', Astro.url.origin).href} />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:image" content={abs('/og.png')} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#F37021" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
     {import.meta.env.PROD && <Analytics />}
   </head>
   <body>
     <div class="mk-page">
       <header class="mk-top">
-        <a class="mk-logo" href={`${baseUrl}/`} aria-label="Miraka Tools home">
+        <a class="mk-logo" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Miraka Tools home')}>
           <img src="https://cdn.prod.website-files.com/68dc2b9c31cb83ac9f84a1af/68e0480bc44f1d28032afb51_LOGO%20MIRAKA%20%26%20CO%20PLAIN%20TEXT.png" alt="Miraka & Co." />
         </a>
-        <details class="mk-menu">
-          <summary>All tools</summary>
-          <nav aria-label="Tools">
-            {tools.map((t) => <a href={`${baseUrl}${t.href}`} aria-current={path === t.href ? 'page' : undefined}>{t.name}</a>)}
-          </nav>
-        </details>
+        <div class="mk-tools-nav">
+          {!noindex && <a class="mk-lang" href={`${baseUrl}${localHref(base, other)}`} lang={other} hreflang={other}>{other === 'de' ? 'Deutsch' : 'English'}</a>}
+          <details class="mk-menu">
+            <summary>{t('All tools')}</summary>
+            <nav aria-label={t('All tools')}>
+              {groups.map((g) => tools.filter((x) => x.group === g).map((x) => <a href={`${baseUrl}${localHref(x.href, lang)}`} aria-current={base === x.href ? 'page' : undefined}>{t(x.name)}</a>))}
+            </nav>
+          </details>
+        </div>
       </header>
       <main><slot /></main>
       <footer class="mk-foot">
         <span>Miraka &amp; Co. GmbH, Basel</span>
         <a class="mk-link" href="https://miraka.ch">miraka.ch</a>
-        <a class="mk-link" href="https://miraka.ch/contact">Contact</a>
+        <a class="mk-link" href="https://miraka.ch/contact">{t('Contact')}</a>
+        <a class="mk-link" href="https://miraka.ch/legal/impressum">{t('Imprint')}</a>
+        <a class="mk-link" href="https://miraka.ch/legal/datenschutz">{t('Privacy policy')}</a>
       </footer>
     </div>
     <script>
@@ -57,6 +76,8 @@ const canonical = new URL(path, Astro.url.origin).href;
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); }
       });
+      // Keep what was entered in the address (?url=, ?c=) when the language changes.
+      document.querySelector<HTMLAnchorElement>('.mk-lang')?.addEventListener('click', (e) => { (e.currentTarget as HTMLAnchorElement).search = location.search; });
     </script>
   </body>
 </html>

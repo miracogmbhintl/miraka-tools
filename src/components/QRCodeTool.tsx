@@ -1,15 +1,20 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Download, X } from 'lucide-react';
+import { getBrand } from '../lib/brand';
 import { downloadBlob, queryParam } from '../lib/browser';
 import { contrast } from '../lib/color';
 import { byteLength, QR_LIMIT, qrContent, type QrFields, type QrKind } from '../lib/qr-content';
 import { ColorField, DropZone, Field, Panel, Segmented, Stage, TextField, Workbench } from './kit';
+import { t } from '../lib/i18n';
 
 export default function QRCodeTool() {
   const [kind, setKind] = useState<QrKind>('link');
-  const [fields, setFields] = useState<QrFields>(() => ({ link: queryParam('link') ?? 'https://miraka.ch' }));
-  const [fg, setFg] = useState('#1A1A1A');
+  const [fields, setFields] = useState<QrFields>(() => {
+    const b = getBrand(), [first = '', ...last] = b.person.split(' ');
+    return { link: queryParam('link') ?? (b.website || 'https://miraka.ch'), first, last: last.join(' '), company: b.name, phone: b.phone, mail: b.email, site: b.website, to: b.email };
+  });
+  const [fg, setFg] = useState(() => { const c = getBrand().color; return c && contrast(c, '#FFFFFF') >= 4.5 ? c : '#1A1A1A'; });
   const [bg, setBg] = useState('#FFFFFF');
   const [transparent, setTransparent] = useState(false);
   const [logo, setLogo] = useState<{ src: string; ratio: number } | null>(null);
@@ -33,9 +38,18 @@ export default function QRCodeTool() {
     const src = await new Promise<string>((done) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.readAsDataURL(file); });
     const img = new Image();
     img.onload = () => setLogo({ src, ratio: (img.naturalWidth || 1) / (img.naturalHeight || 1) });
-    img.onerror = () => setError('This logo could not be read. Use a PNG, JPG or SVG file.');
+    img.onerror = () => setError(t('This logo could not be read. Use a PNG, JPG or SVG file.'));
     img.src = src;
   };
+
+  // Logo from the brand kit
+  useEffect(() => {
+    const src = getBrand().logo;
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => setLogo((l) => l ?? { src, ratio: (img.naturalWidth || 1) / (img.naturalHeight || 1) });
+    img.src = src;
+  }, []);
 
   const svgText = () => {
     const svg = box.current!.querySelector('svg')!.cloneNode(true) as SVGElement;
@@ -50,7 +64,7 @@ export default function QRCodeTool() {
     const px = Number(size);
     const url = URL.createObjectURL(new Blob([svgText()], { type: 'image/svg+xml' }));
     const img = new Image();
-    const failed = () => { URL.revokeObjectURL(url); setError('The PNG could not be created. Try the SVG download.'); };
+    const failed = () => { URL.revokeObjectURL(url); setError(t('The PNG could not be created. Try the SVG download.')); };
     img.onerror = failed;
     img.onload = () => {
       const canvas = document.createElement('canvas');
@@ -68,21 +82,21 @@ export default function QRCodeTool() {
     <Workbench
       controls={
         <>
-          <Panel title="Content">
-            <Segmented label="Type of content" value={kind} onChange={setKind} options={[{ value: 'link', label: 'Link' }, { value: 'text', label: 'Text' }, { value: 'wifi', label: 'Wi-Fi' }, { value: 'contact', label: 'Contact' }, { value: 'email', label: 'Email' }]} />
-            {kind === 'link' && text('link', 'Web address', { inputMode: 'url', autoCapitalize: 'none' })}
-            {kind === 'text' && <Field label="Text">{(id) => <textarea id={id} className="mk-input" value={fields.text ?? ''} onChange={(e) => set('text')(e.target.value)} />}</Field>}
-            {kind === 'wifi' && <>{text('ssid', 'Network name')}{text('password', 'Password', { hint: 'Leave empty for an open network. The password stays in your browser and is readable to anyone who scans the code.', autoComplete: 'off' })}</>}
-            {kind === 'contact' && <><div className="mk-row">{text('first', 'First name')}{text('last', 'Last name')}</div>{text('company', 'Company')}{text('phone', 'Phone', { type: 'tel', placeholder: '+41 61 000 00 00' })}{text('mail', 'Email', { type: 'email' })}{text('site', 'Website', { inputMode: 'url' })}</>}
-            {kind === 'email' && <>{text('to', 'Send to', { type: 'email' })}{text('subject', 'Subject')}</>}
-            {tooLong && <p className="mk-error" role="alert">This is too much content for one QR code. Shorten it{logo ? ' or remove the logo' : ''}.</p>}
+          <Panel title={t('Content')}>
+            <Segmented label={t('Type of content')} value={kind} onChange={setKind} options={[{ value: 'link', label: t('Link') }, { value: 'text', label: t('Text') }, { value: 'wifi', label: t('Wi-Fi') }, { value: 'contact', label: t('Contact') }, { value: 'email', label: t('Email') }]} />
+            {kind === 'link' && text('link', t('Web address'), { inputMode: 'url', autoCapitalize: 'none' })}
+            {kind === 'text' && <Field label={t('Text')}>{(id) => <textarea id={id} className="mk-input" value={fields.text ?? ''} onChange={(e) => set('text')(e.target.value)} />}</Field>}
+            {kind === 'wifi' && <>{text('ssid', t('Network name'))}{text('password', t('Password'), { hint: t('Leave empty for an open network. The password stays in your browser and is readable to anyone who scans the code.'), autoComplete: 'off' })}</>}
+            {kind === 'contact' && <><div className="mk-row">{text('first', t('First name'))}{text('last', t('Last name'))}</div>{text('company', t('Company'))}{text('phone', t('Phone'), { type: 'tel', placeholder: '+41 61 000 00 00' })}{text('mail', t('Email'), { type: 'email' })}{text('site', t('Website'), { inputMode: 'url' })}</>}
+            {kind === 'email' && <>{text('to', t('Send to'), { type: 'email' })}{text('subject', t('Subject'))}</>}
+            {tooLong && <p className="mk-error" role="alert">{logo ? t('This is too much content for one QR code. Shorten it or remove the logo.') : t('This is too much content for one QR code. Shorten it.')}</p>}
           </Panel>
-          <Panel title="Look">
-            <div className="mk-row"><ColorField label="Code" value={fg} onChange={setFg} /><ColorField label="Background" value={bg} onChange={(c) => { setBg(c); setTransparent(false); }} /></div>
-            <label className="mk-check"><input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} />Transparent background</label>
+          <Panel title={t('Look')}>
+            <div className="mk-row"><ColorField label={t('Code')} value={fg} onChange={setFg} /><ColorField label={t('Background')} value={bg} onChange={(c) => { setBg(c); setTransparent(false); }} /></div>
+            <label className="mk-check"><input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} />{t('Transparent background')}</label>
             {logo
-              ? <button type="button" className="mk-btn mk-btn-quiet" onClick={() => setLogo(null)}><X size={16} />Remove logo</button>
-              : <DropZone compact onFiles={addLogo} title="Add a logo" note="It sits in the middle of the code" />}
+              ? <button type="button" className="mk-btn mk-btn-quiet" onClick={() => setLogo(null)}><X size={16} />{t('Remove logo')}</button>
+              : <DropZone compact onFiles={addLogo} title={t('Add a logo')} note={t('It sits in the middle of the code')} />}
           </Panel>
         </>
       }
@@ -91,18 +105,18 @@ export default function QRCodeTool() {
         <div ref={box} className={`mk-qr${transparent ? ' mk-checker' : ''}`} style={transparent ? undefined : { background: bg }}>
           {ready ? (
             <QRCodeSVG
-              value={content} size={320} level={level} marginSize={4} fgColor={fg} bgColor={transparent ? 'transparent' : bg} title="QR code"
+              value={content} size={320} level={level} marginSize={4} fgColor={fg} bgColor={transparent ? 'transparent' : bg} title={t('QR code')}
               imageSettings={logo && logoBox ? { src: logo.src, ...logoBox, excavate: true } : undefined}
             />
-          ) : <p className="mk-hint">{tooLong ? 'Too much content' : 'Fill in the fields to create your code'}</p>}
+          ) : <p className="mk-hint">{tooLong ? t('Too much content') : t('Fill in the fields to create your code')}</p>}
         </div>
       </Stage>
-      {ready && (ratio < 3 || inverted) && <p className="mk-notice">{ratio < 3 ? 'The two colors are too similar. Many phones will not be able to scan this code.' : 'Light code on a dark background: some scanner apps cannot read this. Test it before you print.'}</p>}
-      <Panel title="Download">
-        <Field label="Size">{(id) => <select id={id} className="mk-input" value={size} onChange={(e) => setSize(e.target.value)}><option value="512">512 px, for screens</option><option value="1024">1024 px, for documents</option><option value="2048">2048 px, for print</option></select>}</Field>
+      {ready && (ratio < 3 || inverted) && <p className="mk-notice">{ratio < 3 ? t('The two colors are too similar. Many phones will not be able to scan this code.') : t('Light code on a dark background: some scanner apps cannot read this. Test it before you print.')}</p>}
+      <Panel title={t('Download')}>
+        <Field label={t('Size')}>{(id) => <select id={id} className="mk-input" value={size} onChange={(e) => setSize(e.target.value)}><option value="512">{t('512 px, for screens')}</option><option value="1024">{t('1024 px, for documents')}</option><option value="2048">{t('2048 px, for print')}</option></select>}</Field>
         <div className="mk-actions">
-          <button type="button" className="mk-btn" disabled={!ready} onClick={savePng}><Download size={18} />Download PNG</button>
-          <button type="button" className="mk-btn mk-btn-quiet" disabled={!ready} onClick={() => downloadBlob(new Blob([svgText()], { type: 'image/svg+xml' }), 'miraka-qr.svg')}><Download size={18} />Download SVG</button>
+          <button type="button" className="mk-btn" disabled={!ready} onClick={savePng}><Download size={18} />{t('Download PNG')}</button>
+          <button type="button" className="mk-btn mk-btn-quiet" disabled={!ready} onClick={() => downloadBlob(new Blob([svgText()], { type: 'image/svg+xml' }), 'miraka-qr.svg')}><Download size={18} />{t('Download SVG')}</button>
         </div>
         {error && <p className="mk-error" role="alert">{error}</p>}
       </Panel>

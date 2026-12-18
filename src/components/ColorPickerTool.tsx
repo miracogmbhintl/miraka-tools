@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
+import { getBrand } from '../lib/brand';
 import { queryParam } from '../lib/browser';
 import { buildScale, contrast, harmonies, hexToOklch, hexToRgb, normalizeHex, rgbToHsl } from '../lib/color';
 import { ColorField, CopyButton, Field, Panel, Segmented, Stage, TextField, Workbench } from './kit';
+import { t } from '../lib/i18n';
 
 type Format = 'css' | 'tailwind' | 'json';
 
 export default function ColorPickerTool() {
-  const [color, setColor] = useState(() => normalizeHex(queryParam('c') ?? '') ?? '#F37021');
+  const [color, setColor] = useState(() => normalizeHex(queryParam('c') ?? '') ?? normalizeHex(getBrand().color) ?? '#F37021');
   const [against, setAgainst] = useState('#FFFFFF');
   const [name, setName] = useState('brand');
   const [format, setFormat] = useState<Format>('css');
@@ -36,16 +38,16 @@ export default function ColorPickerTool() {
     <Workbench
       controls={
         <>
-          <Panel><ColorField label="Color" value={color} onChange={setColor} open /></Panel>
-          <Panel title="Values">
+          <Panel><ColorField label={t('Color')} value={color} onChange={setColor} open /></Panel>
+          <Panel title={t('Values')}>
             <ul className="mk-list">{values.map(([label, v]) => (
               <li key={label} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 0' }}><b style={{ width: 58 }}>{label}</b><span className="mk-code" style={{ flex: 1, minWidth: 0 }}>{v}</span><CopyButton text={v} className="mk-btn mk-btn-quiet mk-btn-small" /></li>))}
             </ul>
           </Panel>
-          <Panel title="Contrast">
-            <ColorField label="Compare with" value={against} onChange={setAgainst} />
-            <div style={{ background: against, color, padding: 18, borderRadius: 10, border: '1px solid #dadada' }}><b style={{ fontSize: 24 }}>Large headline</b><p>Normal text in your color.</p></div>
-            <p><b>{(Math.floor(ratio * 100) / 100).toFixed(2)} to 1.</b> {ratio >= 4.5 ? 'Good for all text (WCAG AA).' : ratio >= 3 ? 'Only for large headlines and icons (WCAG AA).' : 'Too weak for text and icons.'}</p>
+          <Panel title={t('Contrast')}>
+            <ColorField label={t('Compare with')} value={against} onChange={setAgainst} />
+            <div style={{ background: against, color, padding: 18, borderRadius: 10, border: '1px solid #dadada' }}><b style={{ fontSize: 24 }}>{t('Large headline')}</b><p>{t('Normal text in your color.')}</p></div>
+            <p><b>{t('{ratio} to 1.', { ratio: (Math.floor(ratio * 100) / 100).toFixed(2) })}</b> {ratio >= 4.5 ? t('Good for all text (WCAG AA).') : ratio >= 3 ? t('Only for large headlines and icons (WCAG AA).') : t('Too weak for text and icons.')}</p>
           </Panel>
         </>
       }
@@ -53,17 +55,17 @@ export default function ColorPickerTool() {
       <Stage>
         <div className="mk-hero-swatch" style={{ background: color, color: readable(color) }}><span>{color}</span></div>
         <div className="mk-scale">{scale.map((s) => (
-          <button key={s.step} type="button" className={s.base ? 'mk-scale-base' : ''} style={{ background: s.hex, color: readable(s.hex) }} onClick={() => setColor(s.hex)} aria-label={`Use ${s.hex}, step ${s.step}${s.base ? ', your color' : ''}`}>{s.step}<span>{s.hex.slice(1)}</span></button>))}
+          <button key={s.step} type="button" className={s.base ? 'mk-scale-base' : ''} style={{ background: s.hex, color: readable(s.hex) }} onClick={() => setColor(s.hex)} aria-label={t('Use {color}', { color: `${s.hex} (${s.step})` })}>{s.step}<span>{s.hex.slice(1)}</span></button>))}
         </div>
       </Stage>
-      <Panel title="Matching colors">
+      <Panel title={t('Matching colors')}>
         {harmonies(color).map((h) => (
-          <div key={h.name} className="mk-field"><span style={{ fontWeight: 600, fontSize: 14 }}>{h.name}</span>
-            <div className="mk-harmony">{h.colors.map((c, i) => <button key={i} type="button" style={{ background: c }} title={c} aria-label={`Use ${c}`} onClick={() => setColor(c)} />)}</div></div>))}
+          <div key={h.name} className="mk-field"><span style={{ fontWeight: 600, fontSize: 14 }}>{t(h.name)}</span>
+            <div className="mk-harmony">{h.colors.map((c, i) => <button key={i} type="button" style={{ background: c }} title={c} aria-label={t('Use {color}', { color: c })} onClick={() => setColor(c)} />)}</div></div>))}
       </Panel>
-      <Panel title="Export palette" action={<CopyButton text={code} label="Copy code" className="mk-btn mk-btn-small" />}>
-        <TextField label="Name" value={name} onChange={setName} />
-        <Field label="Format">{() => <Segmented label="Format" value={format} onChange={setFormat} options={[{ value: 'css', label: 'CSS' }, { value: 'tailwind', label: 'Tailwind 4' }, { value: 'json', label: 'JSON' }]} />}</Field>
+      <Panel title={t('Export palette')} action={<CopyButton text={code} label={t('Copy code')} className="mk-btn mk-btn-small" />}>
+        <TextField label={t('Name')} value={name} onChange={setName} />
+        <Field label={t('Format')}>{() => <Segmented label={t('Format')} value={format} onChange={setFormat} options={[{ value: 'css', label: t('CSS') }, { value: 'tailwind', label: t('Tailwind 4') }, { value: 'json', label: t('JSON') }]} />}</Field>
         <pre className="mk-pre" tabIndex={0}>{code}</pre>
       </Panel>
     </Workbench>

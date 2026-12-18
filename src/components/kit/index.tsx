@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { Check, Copy, Upload } from 'lucide-react';
 import { normalizeHex } from '../../lib/color';
+import { t } from '../../lib/i18n';
 
 /** Controls on the left, the result on the right. Every tool uses this. */
 export function Workbench({ controls, children, wide }: { controls: ReactNode; children: ReactNode; wide?: boolean }) {
@@ -56,7 +57,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   );
 }
 
-export function CopyButton({ text, label = 'Copy', className = 'mk-btn mk-btn-quiet' }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, label = t('Copy'), className = 'mk-btn mk-btn-quiet' }: { text: string; label?: string; className?: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const copy = async () => {
@@ -67,7 +68,7 @@ export function CopyButton({ text, label = 'Copy', className = 'mk-btn mk-btn-qu
   return (
     <button type="button" className={className} onClick={copy} disabled={!text} aria-live="polite">
       {state === 'done' ? <Check size={16} /> : <Copy size={16} />}
-      {state === 'done' ? 'Copied' : state === 'failed' ? 'Copy blocked' : label}
+      {state === 'done' ? t('Copied') : state === 'failed' ? t('Copy blocked') : label}
     </button>
   );
 }
@@ -81,7 +82,7 @@ export function ColorField({ label, value, onChange, open = false }: { label: st
     <div className="mk-field">
       <label htmlFor={id}>{label}</label>
       <div className="mk-color-row">
-        <button type="button" className="mk-swatch-btn" style={{ background: value }} aria-label={`${shown ? 'Hide' : 'Show'} picker for ${label.toLowerCase()}`} aria-expanded={shown} onClick={() => setShown(!shown)} />
+        <button type="button" className="mk-swatch-btn" style={{ background: value }} aria-label={shown ? t('Hide color picker: {name}', { name: label }) : t('Show color picker: {name}', { name: label })} aria-expanded={shown} onClick={() => setShown(!shown)} />
         <input
           id={id} className="mk-input mk-code" value={draft ?? value} spellCheck={false} maxLength={7}
           aria-invalid={draft !== null && !normalizeHex(draft)}

@@ -1,14 +1,32 @@
 ---
 import Main from './main.astro';
+import HandoverForm from '../components/HandoverForm';
+import { langOf, localHref, translator } from '../lib/i18n';
 import { toolByHref } from '../lib/tools';
+
 interface Props { href: string }
-const tool = toolByHref(Astro.props.href);
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const tool = toolByHref(Astro.props.href, lang);
+const url = new URL(localHref(tool.href, lang), Astro.url.origin).href;
+const game = tool.group === 'Take a break';
+const org = { '@type': 'Organization', '@id': 'https://miraka.ch/#organization', name: 'Miraka & Co.', legalName: 'Miraka & Co. GmbH', url: 'https://miraka.ch/' };
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebApplication', '@id': `${url}#app`, name: tool.name, description: tool.summary, url, inLanguage: lang === 'de' ? 'de-CH' : 'en', applicationCategory: game ? 'GameApplication' : 'BusinessApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' }, publisher: { '@id': org['@id'] } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Miraka Tools', item: new URL(localHref('/', lang), Astro.url.origin).href }, { '@type': 'ListItem', position: 2, name: tool.name, item: url }] },
+    org,
+  ],
+};
 ---
 
-<Main title={`${tool.name} | Miraka Tools`} description={tool.summary}>
+<Main title={`${tool.name} | Miraka Tools`} description={tool.summary} schema={schema}>
   <div class="mk-title">
     <h1>{tool.name}</h1>
     <p>{tool.summary}</p>
   </div>
   <slot />
+  <noscript><p class="mk-notice">{t('This tool needs JavaScript. Switch it on in your browser and reload the page.')}</p></noscript>
+  {!game && <HandoverForm client:only="react" tool={toolByHref(tool.href).name} />}
 </Main>

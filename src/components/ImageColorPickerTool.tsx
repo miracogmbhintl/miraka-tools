@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { baseUrl } from '../lib/base-url';
 import { extractPalette, hexToRgb, rgbToHex, rgbToHsl } from '../lib/color';
 import { CopyButton, DropZone, Panel, Stage, Workbench } from './kit';
+import { localHref, t } from '../lib/i18n';
 
 export default function ImageColorPickerTool() {
   const [image, setImage] = useState<ImageBitmap | null>(null);
@@ -24,7 +25,7 @@ export default function ImageColorPickerTool() {
       ctx.drawImage(bmp, 0, 0, small.width, small.height);
       const colors = extractPalette(ctx.getImageData(0, 0, small.width, small.height).data);
       setPalette(colors); setPicked(colors[0]?.hex ?? null); setImage(bmp);
-    } catch { setError('This file could not be read as an image. Use JPG, PNG, WebP or GIF.'); }
+    } catch { setError(t('This file could not be read as an image. Use JPG, PNG, WebP or GIF.')); }
   };
 
   useEffect(() => {
@@ -44,34 +45,34 @@ export default function ImageColorPickerTool() {
     return a === 0 ? null : rgbToHex({ r, g, b });
   };
 
-  if (!image) return <><Stage><DropZone onFiles={load} title="Drop an image here or click to choose" note="It stays in your browser" /></Stage>{error && <p className="mk-error" role="alert" style={{ marginTop: 12 }}>{error}</p>}</>;
+  if (!image) return <><Stage><DropZone onFiles={load} title={t('Drop an image here or click to choose')} note={t('It stays in your browser')} /></Stage>{error && <p className="mk-error" role="alert" style={{ marginTop: 12 }}>{error}</p>}</>;
 
   const rgb = picked ? hexToRgb(picked) : null, hsl = rgb && rgbToHsl(rgb);
   return (
     <Workbench
       controls={
         <>
-          <Panel title="Main colors" action={<CopyButton text={palette.map((c) => c.hex).join('\n')} label="Copy all" className="mk-btn mk-btn-quiet mk-btn-small" />}>
+          <Panel title={t('Main colors')} action={<CopyButton text={palette.map((c) => c.hex).join('\n')} label={t('Copy all')} className="mk-btn mk-btn-quiet mk-btn-small" />}>
             <ul className="mk-palette">{palette.map((c) => (
-              <li key={c.hex}><i style={{ background: c.hex }} /><div><b className="mk-code">{c.hex}</b><p className="mk-hint">{c.share < 0.01 ? 'under 1%' : `${Math.round(c.share * 100)}%`} of the image</p></div><button type="button" className="mk-btn mk-btn-quiet mk-btn-small" onClick={() => setPicked(c.hex)}>Select</button></li>))}
+              <li key={c.hex}><i style={{ background: c.hex }} /><div><b className="mk-code">{c.hex}</b><p className="mk-hint">{c.share < 0.01 ? t('under 1% of the image') : t('{share}% of the image', { share: Math.round(c.share * 100) })}</p></div><button type="button" className="mk-btn mk-btn-quiet mk-btn-small" onClick={() => setPicked(c.hex)}>{t('Select')}</button></li>))}
             </ul>
           </Panel>
           {picked && rgb && hsl && (
-            <Panel title="Selected color">
+            <Panel title={t('Selected color')}>
               <div style={{ height: 72, borderRadius: 10, background: hover ?? picked, border: '1px solid rgb(0 0 0 / 0.15)' }} />
               <ul className="mk-list">{[picked, `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`, `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`].map((v) => (
                 <li key={v} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '6px 0' }}><span className="mk-code">{v}</span><CopyButton text={v} className="mk-btn mk-btn-quiet mk-btn-small" /></li>))}
               </ul>
-              <a className="mk-btn" href={`${baseUrl}/color-picker?c=${picked.slice(1)}`}>Build a palette from this color</a>
+              <a className="mk-btn" href={`${baseUrl}${localHref('/color-picker')}?c=${picked.slice(1)}`}>{t('Build a palette from this color')}</a>
             </Panel>
           )}
-          <DropZone compact onFiles={load} title="Use another image" note="Drop it here or click" />
+          <DropZone compact onFiles={load} title={t('Use another image')} note={t('Drop it here or click')} />
           {error && <p className="mk-error" role="alert">{error}</p>}
         </>
       }
     >
-      <Stage><canvas ref={canvas} className="mk-canvas mk-checker" aria-label="Your image. Click to pick a color." onPointerDown={(e) => { const c = at(e); if (c) setPicked(c); }} onPointerMove={(e) => { const c = at(e); setHover(c); if (e.buttons && c) setPicked(c); }} onPointerLeave={() => setHover(null)} /></Stage>
-      <p className="mk-hint">Click or drag on the image to pick an exact color.</p>
+      <Stage><canvas ref={canvas} className="mk-canvas mk-checker" aria-label={t('Your image. Click to pick a color.')} onPointerDown={(e) => { const c = at(e); if (c) setPicked(c); }} onPointerMove={(e) => { const c = at(e); setHover(c); if (e.buttons && c) setPicked(c); }} onPointerLeave={() => setHover(null)} /></Stage>
+      <p className="mk-hint">{t('Click or drag on the image to pick an exact color.')}</p>
     </Workbench>
   );
 }

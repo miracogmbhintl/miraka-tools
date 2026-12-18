@@ -1,6 +1,6 @@
 /** Error whose message is safe and useful to show to the visitor. */
 export class UserError extends Error {
-  constructor(message: string, readonly status = 400) { super(message); }
+  constructor(message: string, readonly status = 400, readonly vars?: Record<string, string | number>) { super(message); }
 }
 
 const MAX_BYTES = 2_500_000;
@@ -53,17 +53,17 @@ export async function fetchPage(input: string) {
       res = await fetch(url, { redirect: 'manual', signal, headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' } });
     } catch (e) {
       const slow = e instanceof Error && e.name === 'TimeoutError';
-      throw new UserError(slow ? `${url.hostname} took longer than 12 seconds to answer.` : `${url.hostname} could not be reached. Check the spelling of the address.`, 502);
+      throw new UserError(slow ? '{host} took longer than 12 seconds to answer.' : '{host} could not be reached. Check the spelling of the address.', 502, { host: url.hostname });
     }
     const location = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && location) { await res.body?.cancel(); url = assertPublicUrl(new URL(location, url).href); continue; }
     const responseMs = Date.now() - started;
-    if (!res.ok) { await res.body?.cancel(); throw new UserError(`${url.hostname} answered with error ${res.status}. The site may block automated visits.`, 502); }
+    if (!res.ok) { await res.body?.cancel(); throw new UserError('{host} answered with error {status}. The site may block automated visits.', 502, { host: url.hostname, status: res.status }); }
     if (!/html/i.test(res.headers.get('content-type') ?? 'text/html')) { await res.body?.cancel(); throw new UserError('That address is a file, not a web page.', 422); }
     try {
       const { text, bytes } = await readLimited(res);
       return { url, html: text, bytes, responseMs, headers: res.headers };
-    } catch { throw new UserError(`${url.hostname} stopped answering while the page was loading.`, 502); }
+    } catch { throw new UserError('{host} stopped answering while the page was loading.', 502, { host: url.hostname }); }
   }
   throw new UserError('That address redirects too many times.', 502);
 }

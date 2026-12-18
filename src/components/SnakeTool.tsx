@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { store } from '../lib/browser';
 import { newSnake, SIZE, snakeReducer, type Dir } from '../lib/games';
 import { Panel, Stage, Workbench } from './kit';
+import { t } from '../lib/i18n';
 
 const KEYS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 
@@ -33,22 +34,22 @@ export default function SnakeTool() {
     return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onHide); };
   }, [running]);
 
-  const message = { ready: 'Ready?', running: '', paused: 'Paused', over: 'Game over', won: 'You filled the board!' }[game.state];
+  const message = { ready: t('Ready?'), running: '', paused: t('Paused'), over: t('Game over'), won: t('You filled the board!') }[game.state];
   const cells = Array.from({ length: SIZE * SIZE }, (_, i) => (i === game.body[0] ? 'head' : game.body.includes(i) ? 'body' : i === game.food ? 'food' : ''));
 
   return (
     <Workbench
       controls={
         <>
-          <Panel><div className="mk-score"><div><b>{game.score}</b>Score</div><div><b>{best}</b>Best</div></div></Panel>
-          <Panel title="How to play"><p>Steer with the arrow keys or WASD. On a phone, swipe on the board. Space pauses the game.</p></Panel>
-          {best > 0 && <button type="button" className="mk-btn mk-btn-quiet" onClick={() => { setBest(0); store.set('snake-best', 0); }} disabled={running}>Reset best score</button>}
+          <Panel><div className="mk-score"><div><b>{game.score}</b>{t('Score')}</div><div><b>{best}</b>{t('Best')}</div></div></Panel>
+          <Panel title={t('How to play')}><p>{t('Steer with the arrow keys or WASD. On a phone, swipe on the board. Space pauses the game.')}</p></Panel>
+          {best > 0 && <button type="button" className="mk-btn mk-btn-quiet" onClick={() => { setBest(0); store.set('snake-best', 0); }} disabled={running}>{t('Reset best score')}</button>}
         </>
       }
     >
       <Stage>
         <div
-          className="mk-board mk-snake" role="img" aria-label={`Snake board, score ${game.score}`}
+          className="mk-board mk-snake" role="img" aria-label={t('Snake board, score {n}', { n: game.score })}
           onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
           onTouchMove={(e) => {
             if (!touch.current) return;
@@ -59,7 +60,7 @@ export default function SnakeTool() {
           }}
         >
           {cells.map((c, i) => <i key={i} className={c} />)}
-          {!running && <div className="mk-snake-over"><strong>{message}</strong><button type="button" className="mk-btn" onClick={() => send({ type: 'start' })}>{game.state === 'paused' ? 'Continue' : 'Start game'}</button></div>}
+          {!running && <div className="mk-snake-over"><strong>{message}</strong><button type="button" className="mk-btn" onClick={() => send({ type: 'start' })}>{game.state === 'paused' ? t('Continue') : t('Start game')}</button></div>}
         </div>
       </Stage>
     </Workbench>

@@ -1,0 +1,8 @@
+---
+import Tool from '../layouts/tool.astro';
+import PromptHelperTool from '../components/PromptHelperTool';
+---
+
+<Tool href="/social-planner">
+  <PromptHelperTool client:only="react" id="social" />
+</Tool>

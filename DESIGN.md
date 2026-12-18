@@ -14,7 +14,7 @@ Abgeleitet aus dem bestehenden Auftritt: grauer Grund, dicker schwarzer Rahmen, 
 | Fläche | `#FFFFFF` | Eingaben und Ergebnisse |
 | Tinte | `#1A1A1A` | Text, Hauptknöpfe, aktive Auswahl |
 | Rahmen | `#000000` | nur der dicke Rahmen |
-| Orange | `#F37021` | Website-Karte, Hover, Fokus, Regler |
+| Orange | `#F37021` | Website-Karte, Hover, Fokus, Regler, Anfrage-Knopf |
 | Linie | `#DADADA` | feine Trennlinien |
 | Gedämpft | `#5F5C5D` | Hinweise |
 | Gut / Schlecht | `#13795B` / `#B3263F` | nur für Prüfergebnisse und Fehler |
@@ -38,8 +38,14 @@ Inter Tight, mit der Seite ausgeliefert (keine Verbindung zu Google Fonts). Tite
 - Meldungen sagen, was los ist und was hilft. Keine Browser-Pop-ups für Fehler.
 - Ein Knopf sagt, was passiert: «Download PNG», nicht «Submit».
 
+## Sprachen
+
+Englisch ist die Ausgangssprache, Deutsch (Schweiz) liegt unter `/de`. Texte stehen im Code als `t('English text')`, die Übersetzung in `src/lib/de.ts`. `npm test` meldet jeden fehlenden Text.
+
 ## Neues Tool ergänzen
 
 1. Eintrag in `src/lib/tools.ts` (Startseite, Menü, Titel und Sitemap folgen automatisch).
 2. Komponente in `src/components/` aus den Bausteinen in `src/components/kit`.
-3. Seite in `src/pages/` nach dem Muster von `qr.astro`.
+3. Seite in `src/pages/` nach dem Muster von `qr.astro`, dazu die deutsche Version in `src/pages/de/`.
+4. Neue Texte in `src/lib/de.ts` übersetzen.
+5. Ein neuer KI-Assistent braucht nur einen Eintrag in `src/lib/helper-prompts.ts` und eine Seite.

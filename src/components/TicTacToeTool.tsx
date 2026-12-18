@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { bestMove, winningLine, type Board, type Mark } from '../lib/games';
 import { Panel, Segmented, Stage, Workbench } from './kit';
+import { t } from '../lib/i18n';
 
 type Opponent = 'friend' | 'easy' | 'hard';
 const EMPTY: Board = Array(9).fill(null);
@@ -36,16 +37,16 @@ export default function TicTacToeTool() {
   }, [thinking, board, opponent]);
 
   const again = () => { setBoard(EMPTY); setStarter(starter === 'X' ? 'O' : 'X'); };
-  const status = winner ? `${winner} wins` : over ? 'Draw' : thinking ? 'Computer is thinking' : `${turn} to move`;
+  const status = winner ? t('{player} wins', { player: winner }) : over ? t('Draw') : thinking ? t('Computer is thinking') : t('{player} to move', { player: turn });
 
   return (
     <Workbench
       controls={
         <>
-          <Panel title="Opponent"><Segmented label="Opponent" value={opponent} onChange={(o) => { setOpponent(o); setBoard(EMPTY); setStarter('X'); setScore({ X: 0, O: 0, draw: 0 }); }} options={[{ value: 'friend', label: 'Friend' }, { value: 'easy', label: 'Easy' }, { value: 'hard', label: 'Unbeatable' }]} /></Panel>
+          <Panel title={t('Opponent')}><Segmented label={t('Opponent')} value={opponent} onChange={(o) => { setOpponent(o); setBoard(EMPTY); setStarter('X'); setScore({ X: 0, O: 0, draw: 0 }); }} options={[{ value: 'friend', label: t('Friend') }, { value: 'easy', label: t('Easy') }, { value: 'hard', label: t('Unbeatable') }]} /></Panel>
           <Panel title={status}>
-            <div className="mk-score"><div><b>{score.X}</b>X{opponent !== 'friend' && ' (you)'}</div><div><b>{score.O}</b>O</div><div><b>{score.draw}</b>Draws</div></div>
-            <button type="button" className="mk-btn" onClick={again} disabled={moves === 0}>{over ? 'Play again' : 'New round'}</button>
+            <div className="mk-score"><div><b>{score.X}</b>X{opponent !== 'friend' && ' (you)'}</div><div><b>{score.O}</b>O</div><div><b>{score.draw}</b>{t('Draws')}</div></div>
+            <button type="button" className="mk-btn" onClick={again} disabled={moves === 0}>{over ? t('Play again') : t('New round')}</button>
             <p className="mk-sr" aria-live="polite">{status}</p>
           </Panel>
         </>
@@ -53,7 +54,7 @@ export default function TicTacToeTool() {
     >
       <Stage>
         <div className="mk-board mk-ttt">{board.map((m, i) => (
-          <button key={i} type="button" className={line?.includes(i) ? 'is-win' : ''} disabled={!!m || over || thinking} aria-label={`Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}: ${m ?? 'empty'}`} onClick={() => play(i, turn)} style={{ color: m === 'X' ? (line?.includes(i) ? '#81D8D0' : '#1A1A1A') : '#F37021' }}>{m}</button>))}
+          <button key={i} type="button" className={line?.includes(i) ? 'is-win' : ''} disabled={!!m || over || thinking} aria-label={t('Row {r}, column {c}: {m}', { r: Math.floor(i / 3) + 1, c: (i % 3) + 1, m: m ?? t('empty') })} onClick={() => play(i, turn)} style={{ color: m === 'X' ? (line?.includes(i) ? '#81D8D0' : '#1A1A1A') : '#F37021' }}>{m}</button>))}
         </div>
       </Stage>
     </Workbench>

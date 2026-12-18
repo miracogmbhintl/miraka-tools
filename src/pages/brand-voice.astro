@@ -1,0 +1,8 @@
+---
+import Tool from '../layouts/tool.astro';
+import PromptHelperTool from '../components/PromptHelperTool';
+---
+
+<Tool href="/brand-voice">
+  <PromptHelperTool client:only="react" id="voice" />
+</Tool>
