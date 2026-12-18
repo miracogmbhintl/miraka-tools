@@ -1,6 +1,6 @@
 # Miraka Tools
 
-21 Werkzeuge und Spiele auf Deutsch und Englisch für Web, Design und Marketing. Astro, React und Cloudflare Workers. Designregeln: [DESIGN.md](DESIGN.md).
+21 Werkzeuge und Spiele auf Deutsch und Englisch für Web, Design und Marketing. Astro, React und Cloudflare Pages. Designregeln: [DESIGN.md](DESIGN.md).
 
 ## Lokal starten
 
@@ -22,7 +22,9 @@ npm run build
 
 ## Veröffentlichen
 
-Einmalig online hinterlegen, jeweils mit `npx wrangler secret put NAME`:
+**Veröffentlichen:** Jeder Push auf `main` geht über Cloudflare Pages (Projekt `miraka-tools`) live. Andere Branches erhalten eine eigene Vorschau-Adresse.
+
+Einmalig in Cloudflare hinterlegen, unter Workers & Pages, `miraka-tools`, Settings, Variables and Secrets. Danach neu veröffentlichen:
 
 | Name | Wofür |
 |---|---|
@@ -31,15 +33,14 @@ Einmalig online hinterlegen, jeweils mit `npx wrangler secret put NAME`:
 | `CONTACT_FROM` | Absender, zum Beispiel `Miraka Tools <tools@miraka.ch>`. Die Domain muss bei Resend bestätigt sein. |
 | `CONTACT_TO` | Empfänger, freiwillig. Standard: office@miraka.ch |
 
-Danach `bash .wrangler-deploy.sh`. Ohne Resend bietet das Formular eine vorausgefüllte E-Mail an.
+Ohne Resend bietet das Formular eine vorausgefüllte E-Mail an.
 
-Der Worker heisst in `wrangler.jsonc` weiterhin `astro`. Wer den Namen ändert, legt bei Cloudflare einen neuen Worker an.
 
 ## Sicherheit
 
 - Schlüssel nie über `import.meta.env` lesen: Das schreibt sie in den Build. Immer `getSecret()` aus `astro:env/server` verwenden.
 - Keine gebauten Pakete und keine Tokens einchecken.
-- Website-Prüfungen sind auf 10 pro Minute und Besucher begrenzt (`ratelimits` in `wrangler.jsonc`).
+- Anfragen an die eigene API sind auf rund 10 pro Minute und Besucher begrenzt (`src/server/guard.ts`). Auf Pages zählt der Code selbst, pro Rechenzentrum.
 
 ## Bilder für den Blog
 

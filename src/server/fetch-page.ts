@@ -1,6 +1,8 @@
 /** Error whose message is safe and useful to show to the visitor. */
 export class UserError extends Error {
-  constructor(message: string, readonly status = 400, readonly vars?: Record<string, string | number>) { super(message); }
+  readonly status: number;
+  readonly vars?: Record<string, string | number>;
+  constructor(message: string, status = 400, vars?: Record<string, string | number>) { super(message); this.status = status; this.vars = vars; }
 }
 
 const MAX_BYTES = 2_500_000;

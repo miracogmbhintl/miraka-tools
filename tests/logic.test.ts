@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { countRequest } from '../src/server/guard.ts';
 import { cleanRequest, newRef, REF } from '../src/lib/request.ts';
 import { buildRequestPdf } from '../src/lib/request-pdf.ts';
 import { CAR_W, jump, newDrive, newRun, RUNNER, runSpeed, steer, stepDrive, stepRun, TOURS, VAN } from '../src/lib/arcade.ts';
@@ -221,4 +222,12 @@ test('request: number, limits and a readable PDF', async () => {
   const pdf = await buildRequestPdf(r, (s) => s, 'de-CH');
   assert.equal(new TextDecoder().decode(pdf.slice(0, 5)), '%PDF-');
   assert.ok(pdf.length < 100_000);
+});
+
+test('requests are limited per visitor and minute', async () => {
+  const at = Date.parse('2026-12-18T10:00:00Z');
+  for (let i = 0; i < 10; i++) assert.equal(await countRequest('contact:1.2.3.4', 10, at), true);
+  assert.equal(await countRequest('contact:1.2.3.4', 10, at), false);
+  assert.equal(await countRequest('contact:5.6.7.8', 10, at), true);
+  assert.equal(await countRequest('contact:1.2.3.4', 10, at + 60_000), true);
 });
