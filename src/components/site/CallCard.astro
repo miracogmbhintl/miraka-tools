@@ -1,0 +1,19 @@
+---
+// The offer beside a tool. Its button opens the form of the page.
+import { CalendarDays, Wand2 } from 'lucide-react';
+import { langOf, translator } from '../../lib/i18n';
+const t = translator(langOf(Astro.url.pathname));
+const task = Astro.props.mode === 'task';
+const Icon = task ? Wand2 : CalendarDays;
+---
+
+<section class="mk-panel mk-call">
+  <span class="mk-icon-box" aria-hidden="true"><Icon size={19} /></span>
+  <h2>{t(task ? 'Let Miraka do it for you' : 'Free consulting call')}</h2>
+  <p>{t(task ? 'Tell us what you need and we will get back to you.' : '20 minutes with Miraka about your website, your brand or your next idea.')}</p>
+  <button type="button" class="mk-btn mk-btn-go" data-call>{t(task ? 'Send a request' : 'Request a call')}</button>
+</section>
+<script>
+  import { openRequest } from '../../lib/results';
+  document.querySelectorAll('[data-call]').forEach((b) => b.addEventListener('click', openRequest));
+</script>

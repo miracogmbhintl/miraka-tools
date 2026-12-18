@@ -49,3 +49,7 @@ Englisch ist die Ausgangssprache, Deutsch (Schweiz) liegt unter `/de`. Texte ste
 3. Seite in `src/pages/` nach dem Muster von `qr.astro`, dazu die deutsche Version in `src/pages/de/`.
 4. Neue Texte in `src/lib/de.ts` übersetzen.
 5. Ein neuer KI-Assistent braucht nur einen Eintrag in `src/lib/helper-prompts.ts` und eine Seite.
+
+## Seitenspalte und Tipps
+
+Ab 1500 px steht rechts eine Spalte (Ziele, Angebot, Quiz, passende Tools), darunter wandert sie als Reihe unter das Tool. Unter jedem Tool stehen drei bis vier Tipps. Pro Seite gibt es genau eine Karte mit dem Angebot von Miraka. Das Formular öffnet sich erst auf Klick. Spiele nutzen die ganze Breite, die Bedienung bleibt 270 px schmal.

@@ -1,0 +1,48 @@
+---
+// What stands beside and below a tool: help for this tool, a quiz question, the next tools and the offer of Miraka.
+import { Bot, Check, ChevronRight } from 'lucide-react';
+import { baseUrl } from '../../lib/base-url';
+import { langOf, localHref, translator } from '../../lib/i18n';
+import { goals, guides, say } from '../../lib/guides';
+import { toolIcon } from '../../lib/tool-icons';
+import { toolByHref } from '../../lib/tools';
+import CallCard from './CallCard.astro';
+import Quiz from './Quiz.astro';
+interface Props { href: string; mode: 'game' | 'call' | 'task' }
+const { href, mode } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const guide = guides[href], goal = goals[href], play = mode === 'game';
+---
+
+<section class={`mk-tips${play ? ' is-play' : ''}`}>
+  <h2>{t(href === '/analysis' ? 'What gets checked' : play ? 'How to get further' : 'Good to know')}</h2>
+  <div style={`--n:${guide.tips.length}`}>
+    {guide.tips.map(([title, text]) => <article class="mk-panel"><h3>{say(title, lang)}</h3><p>{say(text, lang)}</p></article>)}
+  </div>
+</section>
+<aside class="mk-rail">
+  {goal && (
+    <section class="mk-panel mk-goals" data-goals={goal.key}>
+      <header class="mk-panel-head"><h2>{t('Your goals')}</h2></header>
+      <ul>{goal.steps.map(([n, text]) => <li data-n={n}><i aria-hidden="true"><Check size={13} strokeWidth={3.4} /></i>{say(text, lang)}</li>)}</ul>
+    </section>
+  )}
+  <CallCard mode={mode} />
+  <Quiz href={href} title={t(play ? 'Quiz question' : 'A short quiz')} />
+  <section class="mk-panel mk-next">
+    <header class="mk-panel-head"><h2>{t(play ? 'More games' : 'Goes well with this')}</h2></header>
+    <ul class={play ? 'is-play' : ''}>
+      {guide.next.map((h) => { const x = toolByHref(h, lang), Icon = toolIcon[h]; return (
+        <li><a href={`${baseUrl}${localHref(h, lang)}`}><span class="mk-icon-box" aria-hidden="true"><Icon size={17} /></span><strong>{x.name}</strong><ChevronRight size={16} aria-hidden="true" /></a></li>
+      ); })}
+      {play && <li><a href={`${baseUrl}${localHref('/agents', lang)}`}><span class="mk-icon-box" aria-hidden="true"><Bot size={17} /></span><strong>{t('Let your AI play')}</strong><ChevronRight size={16} aria-hidden="true" /></a></li>}
+    </ul>
+  </section>
+</aside>
+<script>
+  import { store } from '../../lib/browser';
+  const box = document.querySelector<HTMLElement>('[data-goals]');
+  const update = () => { const best = store.get(box!.dataset.goals!, 0); box!.querySelectorAll<HTMLElement>('[data-n]').forEach((li) => li.classList.toggle('is-done', best >= Number(li.dataset.n))); };
+  if (box) { update(); window.addEventListener('mk:store', update); }
+</script>

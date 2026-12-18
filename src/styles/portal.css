@@ -18,7 +18,7 @@ body { background: #fff; color: var(--mk-text); font-size: 14px; line-height: 1.
 /* Tool pages show only the tool and the arrow. The whole left edge stays clickable. */
 .mk-back, .mk-back:hover { background: none; }
 .mk-back { width: 64px; padding-left: 23px; justify-items: start; color: var(--mk-ink); }
-html[data-focus] .mk-page { margin-left: 64px; padding-left: 0; padding-top: 28px; padding-bottom: 48px; max-width: 1480px; }
+html[data-focus] .mk-page { margin-left: 64px; padding-left: 0; padding-top: 28px; padding-bottom: 48px; max-width: 2100px; }
 @media (max-width: 768px) {
   .mk-back { position: absolute; width: 60px; height: 60px; padding-left: 4px; }
   html[data-focus] .mk-page { margin-left: 0; padding-left: var(--mk-edge); padding-top: 60px; }
@@ -173,3 +173,86 @@ a.mk-card:hover .mk-open { background: var(--mk-ink); border-color: var(--mk-ink
 .mk-confetti { position: fixed; z-index: 999; left: 50%; top: 45%; pointer-events: none; }
 .mk-confetti i { position: absolute; width: 9px; height: 13px; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .mk-card-hint .mk-icon-box, .mk-bonus h2 svg, .mk-ttt button:not(:empty), .mk-btn.is-done { animation: none !important; } }
+
+/* Beside and below a tool: side column on wide screens, a row of boxes below on smaller ones */
+.mk-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 16px; align-items: start; }
+.mk-main { min-width: 0; display: grid; gap: 16px; align-content: start; }
+.mk-main > astro-island:empty { display: none; }
+.mk-main .mk-handover { margin-top: 0; }
+.mk-rail { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); align-items: stretch; min-width: 0; }
+.mk-rail > *, .mk-today > * { align-content: start; }
+@media (min-width: 1500px) {
+  .mk-layout { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto 1fr; }
+  .mk-rail { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+@media (min-width: 2000px) { .mk-layout { grid-template-columns: minmax(0, 1fr) 400px; } }
+.mk-tips > h2 { margin-bottom: 14px; font-size: 17px; font-weight: 840; letter-spacing: -0.025em; }
+.mk-tips > div { display: grid; gap: 16px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.mk-tips .mk-panel { gap: 6px; align-content: start; background: #fafafa; box-shadow: none; border-color: transparent; }
+.mk-tips h3 { font-size: 14.5px; font-weight: 800; letter-spacing: -0.015em; }
+.mk-tips p { color: #4b5563; font-size: 13.5px; }
+@media (max-width: 1100px) { .mk-tips > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .mk-tips > div { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+
+.mk-call { background: var(--mk-accent-soft); border-color: transparent; box-shadow: none; gap: 8px; }
+.mk-call .mk-icon-box { background: var(--mk-accent); color: var(--mk-ink); margin-bottom: 6px; }
+.mk-call p { color: #5f4a3d; font-size: 13.5px; margin-bottom: 8px; }
+.mk-call .mk-btn { justify-self: start; }
+.mk-quiz { gap: 12px; }
+.mk-quiz-q { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.mk-quiz-options { display: grid; gap: 8px; }
+.mk-quiz-options button { min-height: 44px; padding: 8px 14px; text-align: left; border: 1px solid var(--mk-line); border-radius: 12px; background: #fff; font-size: 13.5px; font-weight: 640; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
+.mk-quiz-options button:hover:not(:disabled) { background: #fafafa; border-color: #9ca3af; }
+.mk-quiz-options button:disabled { cursor: default; color: var(--mk-muted); }
+.mk-quiz-options .is-right:disabled { background: var(--mk-play); border-color: var(--mk-play); color: var(--mk-ink); animation: mk-pop 0.32s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.mk-quiz-options .is-wrong:disabled { text-decoration: line-through; }
+.mk-quiz [aria-live] { font-size: 13.5px; }
+.mk-quiz .mk-hint { margin-top: 6px; }
+.mk-next { gap: 8px; }
+.mk-next a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 54px; margin: 0 -8px; padding: 0 8px; border-radius: 12px; font-size: 13.5px; }
+.mk-next a:hover { background: #fafafa; }
+.mk-next strong { font-weight: 720; }
+.mk-next .mk-icon-box { width: 34px; height: 34px; border-radius: 11px; }
+.mk-goals ul { display: grid; gap: 10px; }
+.mk-goals li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 640; }
+.mk-goals i { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #d1d5db; border-radius: 50%; color: transparent; transition: background 220ms ease; }
+.mk-goals .is-done i { background: var(--mk-play); border-color: var(--mk-play); color: var(--mk-ink); animation: mk-pop 0.32s cubic-bezier(0.3, 1.6, 0.6, 1); }
+
+.mk-urlform { max-width: none; }
+.mk-urlform.is-start .mk-input, .mk-urlform.is-start .mk-btn { min-height: 64px; font-size: 17px; }
+.mk-urlform.is-start .mk-btn { padding: 0 28px; }
+
+/* Games: narrow controls, as much playing field as the screen offers */
+@media (min-width: 861px) {
+  .mk-bench:has(.mk-arcade, .mk-board) { grid-template-columns: 270px minmax(0, 1fr); }
+  .mk-arcade { aspect-ratio: auto; height: clamp(420px, 70vh, 860px); max-height: none; }
+  .mk-stage:has(.mk-board) { padding: 20px; background: var(--mk-play-soft); }
+  .mk-board { width: min(100%, 70vh); border-radius: 14px; overflow: hidden; }
+}
+
+.mk-today .mk-panel { border-radius: var(--mk-r-panel); }
+.mk-today .mk-call { align-content: start; }
+.mk-today .mk-call h2 { font-size: 16px; font-weight: 820; }
+.mk-section .mk-handover { margin-top: 16px; }
+
+/* Page for AI agents */
+.mk-agents h1 { font-size: clamp(28px, 3.4vw, 46px); font-weight: 860; letter-spacing: -0.045em; line-height: 1.05; text-wrap: balance; }
+.mk-agents-top { padding: clamp(20px, 3vw, 36px); }
+.mk-agents-top > p { max-width: 68ch; font-size: 15.5px; color: #4b5563; }
+.mk-agents h2 { display: flex; align-items: center; gap: 8px; }
+.mk-copyline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mk-copyline code { flex: 1 1 260px; min-height: 48px; display: flex; align-items: center; padding: 0 16px; border-radius: 14px; background: #f3f4f6; font: 15px var(--mk-code); overflow-wrap: anywhere; }
+.mk-pair { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mk-pair > * { align-content: start; }
+.mk-ways { display: grid; gap: 4px; }
+.mk-ways dt { font-weight: 760; }
+.mk-ways dd { margin-bottom: 12px; color: #4b5563; overflow-wrap: anywhere; }
+.mk-ways code { font: 12.5px var(--mk-code); }
+.mk-asks { display: grid; gap: 10px; }
+.mk-asks li { padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #f3f4f6; font-weight: 560; }
+@media (max-width: 860px) { .mk-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .mk-quiz-options .is-right:disabled, .mk-goals .is-done i { animation: none !important; } }
+
+.mk-sample { margin-top: 6px; background: #fafafa; box-shadow: none; border-style: dashed; border-color: #d1d5db; }
+.mk-sample ul { display: grid; gap: 10px 24px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 6px; }
+.mk-sample li { display: flex; align-items: center; gap: 10px; font-weight: 620; }

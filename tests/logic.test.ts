@@ -231,3 +231,53 @@ test('requests are limited per visitor and minute', async () => {
   assert.equal(await countRequest('contact:5.6.7.8', 10, at), true);
   assert.equal(await countRequest('contact:1.2.3.4', 10, at + 60_000), true);
 });
+
+test('agents: every game can be played to the end in turns', async () => {
+  const { playGame } = await import('../src/lib/agent-games.ts');
+  const stateOf = (x: string) => /^state: (.+)$/m.exec(x)![1];
+  // Tic tac toe: the perfect player draws against the unbeatable computer.
+  for (let n = 0; n < 5; n++) {
+    let r = playGame('tic_tac_toe');
+    while (!r.over) { const s = stateOf(r.text), b = [...s.slice(3)].map((c) => (c === '-' ? null : c)) as Board; r = playGame('tic_tac_toe', { state: s, move: String(bestMove(b, 'X') + 1) }); }
+    assert.match(r.text, /A draw/);
+  }
+  assert.throws(() => playGame('tic_tac_toe', { state: 'Th.X--------', move: '2' }), /state/);
+  // Snake: walk to the food a few times with shortest safe steps.
+  let r = playGame('snake'), eaten = 0;
+  for (let n = 0; n < 200 && !r.over && eaten < 5; n++) {
+    const s = stateOf(r.text), [, score, food, head, dirs] = /^S(\d+)\.(\d+)\.(\d+)\.(\w+)$/.exec(s)!;
+    const h = [Number(head) % SIZE, Math.floor(Number(head) / SIZE)], f = [Number(food) % SIZE, Math.floor(Number(food) / SIZE)];
+    const back = { U: 'D', D: 'U', L: 'R', R: 'L' }[dirs[0]]!, body = /\n\n([.\no*H]+)\n\n/.exec(r.text)![1].split('\n');
+    const way = ([['R', 1, 0], ['L', -1, 0], ['D', 0, 1], ['U', 0, -1]] as const).filter(([k, x, y]) => k !== back && /[.*]/.test(body[h[1] + y]?.[h[0] + x] ?? 'x'))
+      .sort((a, b) => Math.abs(h[0] + a[1] - f[0]) + Math.abs(h[1] + a[2] - f[1]) - Math.abs(h[0] + b[1] - f[0]) - Math.abs(h[1] + b[2] - f[1]))[0];
+    r = playGame('snake', { state: s, move: way?.[0] ?? 'U' });
+    eaten = Number(/score (\d+)/i.exec(r.text)![1]) / 10; assert.ok(eaten * 10 >= Number(score));
+  }
+  assert.ok(eaten >= 3, `snake ate ${eaten}`);
+  assert.throws(() => playGame('snake', { state: 'S0.5.0.RR' }), /state/);
+  // Ampersand Run: a simple rule (jump so that the middle of the jump is above the obstacle) reaches Friday.
+  let friday = 0;
+  for (let n = 0; n < 20; n++) {
+    r = playGame('ampersand_run');
+    for (let k = 0; k < 80 && !r.over; k++) {
+      const [, w] = /, (\d+) wide and/.exec(r.text)!, [, long] = /covers (\d+) units. A short/.exec(r.text)!;
+      const at = Math.round((Number(long) - Number(w) - 30) / 2);
+      assert.match(r.text, /units ahead/);
+      r = playGame('ampersand_run', { state: stateOf(r.text), move: `${at} long` });
+      if (/Friday/.test(r.text)) { friday++; break; }
+    }
+  }
+  assert.equal(friday, 20);
+  // City Courier: following the parcels delivers all five tours.
+  for (let n = 0; n < 10; n++) {
+    r = playGame('city_courier');
+    for (let k = 0; k < 120 && !r.over; k++) {
+      const lanes = r.text.split('\n').filter((l) => l.startsWith('lane ')).map((l) => l.slice(13));
+      const rows = [0, 1].map((c) => lanes.findIndex((l) => l.slice(c * 8, c * 8 + 6) === 'PARCEL') + 1).filter(Boolean);
+      assert.ok(rows.length, r.text);
+      r = playGame('city_courier', { state: stateOf(r.text), move: String(rows[0]) });
+    }
+    assert.match(r.text, /All five tours/);
+  }
+  assert.throws(() => playGame('city_courier', { state: 'C9.1.3.0.1!1!!' }), /state/);
+});

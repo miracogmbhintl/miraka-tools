@@ -1,5 +1,6 @@
 ---
 import Main from './main.astro';
+import Companion from '../components/site/Companion.astro';
 import HandoverForm from '../components/HandoverForm';
 import RequestForm from '../components/RequestForm';
 import { langOf, localHref, translator } from '../lib/i18n';
@@ -27,10 +28,15 @@ const schema = {
 
 <Main title={`${tool.name} | Miraka Tools`} description={tool.summary} schema={schema} focus>
   <h1 class="mk-sr" data-seen={tool.href}>{tool.name}</h1>
-  <slot />
+  <div class="mk-layout">
+    <div class="mk-main">
+      <slot />
   <noscript><p class="mk-notice">{t('This tool needs JavaScript. Switch it on in your browser and reload the page.')}</p></noscript>
-  {request && <RequestForm client:only="react" tool={tool.name} href={tool.href} prompt={prompt} />}
+  {(request || game) && <RequestForm client:only="react" tool={tool.name} href={tool.href} prompt={prompt} />}
   {!game && !request && <HandoverForm client:only="react" tool={toolByHref(tool.href).name} />}
+    </div>
+    <Companion href={tool.href} mode={game ? 'game' : request ? 'call' : 'task'} />
+  </div>
 </Main>
 <script>
   import { markSeen } from '../lib/discover';

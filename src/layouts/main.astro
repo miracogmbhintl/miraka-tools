@@ -44,6 +44,7 @@ const other = lang === 'de' ? 'en' : 'de';
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="For AI agents" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
     {import.meta.env.PROD && <Analytics />}
   </head>
@@ -56,6 +57,8 @@ const other = lang === 'de' ? 'en' : 'de';
     <main class="mk-page"><slot /></main>
     {!focus && <Footer />}
     <script>
+      const agent = (document as unknown as { modelContext?: { registerTool(tool: object): void } }).modelContext;
+      if (agent) void import('../lib/web-agent').then((m) => m.offerTools(agent)).catch(() => {});
       // Keep what was entered in the address (?url=, ?c=) when the language changes.
       document.querySelector<HTMLAnchorElement>('.mk-lang')?.addEventListener('click', (e) => { (e.currentTarget as HTMLAnchorElement).search = location.search; });
       // Coming from the overview, "back" returns to the same place on it.

@@ -25,5 +25,12 @@ export const results = {
   subscribe(f: () => void) { listeners.add(f); return () => { listeners.delete(f); }; },
 };
 
-/** The buttons inside the tools open the request form at the bottom of the page. */
-export const openRequest = () => window.dispatchEvent(new Event('mk:request'));
+/** The buttons inside the tools and beside them open the request form. A click before the form has loaded is remembered. */
+let early = false;
+export const openRequest = () => { early = true; window.dispatchEvent(new Event('mk:request')); };
+export const onRequest = (open: () => void) => {
+  const go = () => { early = false; open(); };
+  window.addEventListener('mk:request', go);
+  if (early) go();
+  return () => window.removeEventListener('mk:request', go);
+};

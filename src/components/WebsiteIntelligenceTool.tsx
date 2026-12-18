@@ -5,7 +5,7 @@ import { queryParam, store, toWebUrl } from '../lib/browser';
 import { celebrate } from '../lib/celebrate';
 import { openRequest, results } from '../lib/results';
 import { buildReport, reportSections } from '../lib/report';
-import type { AnalyzeResponse, Finding } from '../lib/audit-types';
+import type { AnalyzeResponse, Finding, Status } from '../lib/audit-types';
 import { CopyButton, Panel, Stage } from './kit';
 import { lang, localHref, t } from '../lib/i18n';
 
@@ -60,7 +60,7 @@ export default function WebsiteIntelligenceTool() {
 
   return (
     <>
-      <form className="mk-urlform" onSubmit={(e) => { e.preventDefault(); void check(url); }}>
+      <form className="mk-urlform is-start" onSubmit={(e) => { e.preventDefault(); void check(url); }}>
         <label className="mk-sr" htmlFor="site-url">{t('Website address')}</label>
         <input id="site-url" className="mk-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('yourcompany.ch')} inputMode="url" autoCapitalize="none" autoComplete="url" aria-invalid={!!error} />
         <button className="mk-btn mk-btn-go" type="submit" disabled={busy}>{busy && <span className="mk-busy" aria-hidden />}{busy ? t('Checking') : t('Check website')}</button>
@@ -69,6 +69,7 @@ export default function WebsiteIntelligenceTool() {
         {error && <p className="mk-error">{error}</p>}
         {busy && <p className="mk-hint">{t('Reading the page and running the checks. With the written assessment this can take up to a minute.')}</p>}
       </div>
+      {!result && !busy && <Sample />}
       {result && <Report data={result} onPrint={openReport} />}
     </>
   );
@@ -88,6 +89,20 @@ function ScoreRing({ passed, max }: { passed: number; max: number }) {
       <circle cx="50" cy="50" r="43" /><circle cx="50" cy="50" r="43" pathLength={max} strokeDasharray={`${shown} ${max}`} style={{ opacity: shown ? 1 : 0 }} />
       <text x="50" y="52">{shown}</text><text x="50" y="70" className="is-small">/ {max}</text>
     </svg>
+  );
+}
+
+const SAMPLE: [string, Status][] = [['Image when shared', 'fail'], ['Structured data', 'warn'], ['Image descriptions', 'warn'], ['Page title', 'pass'], ['Set up for phones', 'pass'], ['Secure connection', 'pass']];
+
+/** Shows before the first check what the result will look like. Clearly marked as an example. */
+function Sample() {
+  return (
+    <Stage className="mk-verdict mk-sample">
+      <p className="mk-hint">{t('Example: this is what your result will look like')}</p>
+      <div className="mk-verdict-top"><ScoreRing passed={14} max={18} /><div><h2>{t('yourcompany.ch')}</h2><p style={{ fontSize: 16, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: 14, max: 18 })} {t('Start with: {name}.', { name: t('Image when shared') })}</p></div></div>
+      <div className="mk-tally" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} className={i < 14 ? 'pass' : i < 17 ? 'warn' : 'fail'} />)}</div>
+      <ul>{SAMPLE.map(([name, status]) => <li key={name}>{ICON[status]}<span>{t(name)}</span></li>)}</ul>
+    </Stage>
   );
 }
 

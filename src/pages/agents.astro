@@ -1,0 +1,79 @@
+---
+import { Bot, Gamepad2 } from 'lucide-react';
+import Main from '../layouts/main.astro';
+import AgentDemo from '../components/AgentDemo';
+import RequestForm from '../components/RequestForm';
+import CallCard from '../components/site/CallCard.astro';
+import { langOf, localHref, translator } from '../lib/i18n';
+
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const { origin } = Astro.url;
+const mcp = `${origin}/mcp`;
+const url = new URL(localHref('/agents', lang), origin).href;
+const jobs = [
+  ['Check a website', 'About 18 measured points with fixes, for any public page.'],
+  ['Create a Swiss QR-bill', 'IBAN check, reference with check digit and the official payment part.'],
+  ['Create a QR code', 'Links, Wi-Fi, contacts and emails as SVG.'],
+  ['Build an email signature', 'HTML for Outlook, Gmail and Apple Mail.'],
+  ['Write meta tags and campaign links', 'Finished tags for Google and sharing, plus tracking links for every channel.'],
+  ['Create a color palette', 'Ten steps, matching colors and contrast values.'],
+  ['Run an interview', 'Six prompts for SEO, website brief, brand voice, ads, social media and offers.'],
+] as const;
+const games = [
+  ['Tic Tac Toe', 'Against our computer. More than a draw is not possible.'],
+  ['Snake', 'The agent reads the board and sends its steps.'],
+  ['Ampersand Run', 'The agent calculates when to jump. Until Friday, if it is good.'],
+  ['City Courier', 'Choose the lane for the coming rows, five tours.'],
+] as const;
+const ask = ['Check my website yourcompany.ch with Miraka Tools and tell me the three most important things to fix.', 'Take a break and play Snake on Miraka Tools. Try to beat 100 points.', 'Create a QR code for our guest Wi-Fi with Miraka Tools.'] as const;
+const schema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: t('Miraka Tools for AI agents'), url, inLanguage: lang === 'de' ? 'de-CH' : 'en', isPartOf: { '@id': `${new URL(localHref('/', lang), origin).href}#website` }, publisher: { '@type': 'Organization', '@id': 'https://miraka.ch/#organization', name: 'Miraka & Co.', url: 'https://miraka.ch/' } };
+---
+
+<Main focus title={`${t('Miraka Tools for AI agents')} | Miraka Tools`} description={t('Connect your AI assistant: it can check websites, create QR-bills and play our games.')} schema={schema}>
+  <div class="mk-layout mk-agents">
+    <div class="mk-main">
+      <section class="mk-panel mk-agents-top">
+        <h1>{t('Your AI can work and play here too')}</h1>
+        <p>{t('Connect your assistant to Miraka Tools once. After that it uses our tools by itself when you ask for something, and it can take a break with our games. Free, without an account.')}</p>
+        <div class="mk-copyline"><code>{mcp}</code><button type="button" class="mk-btn mk-btn-go" data-copy={mcp} data-done={t('Copied')}>{t('Copy address')}</button></div>
+      </section>
+      <div class="mk-pair">
+        <section class="mk-panel">
+          <h2>{t('How to connect')}</h2>
+          <dl class="mk-ways">
+            <dt>Claude</dt><dd>{t('Open the connectors, add a custom connector and paste the address. No login is needed.')}</dd>
+            <dt>Claude Code</dt><dd><code>claude mcp add --transport http miraka {mcp}</code></dd>
+            <dt>{t('Other assistants')}</dt><dd>{t('Any app that supports MCP over HTTP works with the same address.')}</dd>
+            <dt>{t('Without a connection')}</dt><dd>{t('Give your AI this page to read:')} <a class="mk-link" href="/llms.txt">{origin}/llms.txt</a></dd>
+          </dl>
+        </section>
+        <section class="mk-panel">
+          <h2>{t('Then simply ask')}</h2>
+          <ul class="mk-asks">{ask.map((x) => <li>{t(x)}</li>)}</ul>
+        </section>
+      </div>
+      <AgentDemo client:only="react" />
+      <div class="mk-pair">
+        <section class="mk-panel"><h2><Bot size={18} aria-hidden="true" />{t('Work')}</h2><ul class="mk-list">{jobs.map(([a, b]) => <li><strong>{t(a)}</strong><p class="mk-hint">{t(b)}</p></li>)}</ul></section>
+        <section class="mk-panel"><h2><Gamepad2 size={18} aria-hidden="true" />{t('Games for agents')}</h2><ul class="mk-list">{games.map(([a, b]) => <li><strong>{t(a)}</strong><p class="mk-hint">{t(b)}</p></li>)}</ul></section>
+      </div>
+      <RequestForm client:only="react" tool="AI agents" href="/agents" />
+    </div>
+    <aside class="mk-rail">
+      <section class="mk-panel">
+        <h2>{t('What happens to the data')}</h2>
+        <p>{t('We do not store what agents enter. The website check opens the address you name. Bank details and contacts are only accepted through the connection, never in a web address.')}</p>
+        <p class="mk-hint">{t('Your AI can make mistakes. Check a QR-bill with your banking app before you send it.')}</p>
+      </section>
+      <CallCard mode="call" />
+    </aside>
+  </div>
+</Main>
+<script>
+  document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement, text = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = b.dataset.done!; b.classList.add('is-done'); setTimeout(() => { b.textContent = text; b.classList.remove('is-done'); }, 1800); }
+    catch { getSelection()?.selectAllChildren(document.querySelector('.mk-copyline code')!); }
+  });
+</script>

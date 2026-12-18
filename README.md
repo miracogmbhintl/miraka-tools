@@ -40,7 +40,22 @@ Ohne Resend bietet das Formular eine vorausgefüllte E-Mail an.
 
 - Schlüssel nie über `import.meta.env` lesen: Das schreibt sie in den Build. Immer `getSecret()` aus `astro:env/server` verwenden.
 - Keine gebauten Pakete und keine Tokens einchecken.
-- Anfragen an die eigene API sind auf rund 10 pro Minute und Besucher begrenzt (`src/server/guard.ts`). Auf Pages zählt der Code selbst, pro Rechenzentrum.
+- Anfragen an die eigene API (`/api`) sind auf rund 10 pro Minute und Besucher begrenzt (`src/server/guard.ts`). Auf Pages zählt der Code selbst, pro Rechenzentrum.
+
+## KI-Agenten
+
+Agenten können die Tools nutzen und die Spiele spielen. Erklärt wird das auf `/agents`.
+
+- `/mcp`: MCP-Server (Streamable HTTP, ohne Login und ohne Sitzungen). Er spricht die Version 2026-07-28 und die älteren ab 2025-03-26. Code: `src/server/mcp.ts`.
+- `/agent/<tool>?…`: dieselben Tools als einfache Webadresse. Tools mit persönlichen Daten oder Bankdaten sind dort gesperrt.
+- `/llms.txt`: Beschreibung für Agenten, entsteht aus der Liste in `src/server/agent-tools.ts`. Ein neues Tool wird nur dort eingetragen.
+- WebMCP: `src/lib/web-agent.ts` meldet die Tools bei Agenten im Browser an, sobald der Browser `document.modelContext` kennt.
+- Spiele: `src/lib/agent-games.ts`. Es wird nichts gespeichert, der Spielstand steht als kurzer Text in jeder Antwort. Weil er sich fälschen lässt, gibt es für Agenten keinen Bonus.
+- Grenzen pro Minute und Adresse: 30 Website-Checks, 240 andere Aufrufe. Der Website-Check für Agenten läuft ohne OpenAI und kostet nichts.
+
+## Inhalte neben den Tools
+
+Tipps, Quizfragen, Ziele und passende Tools stehen für alle Seiten in `src/lib/guides.ts`, immer Englisch und Deutsch nebeneinander. Die Frage des Tages auf der Startseite wechselt täglich durch diese Liste.
 
 ## Bilder für den Blog
 

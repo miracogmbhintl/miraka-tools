@@ -11,6 +11,19 @@ const complete = (p: Party) => !!(p.name.trim() && p.zip.trim() && p.city.trim()
 const tooLong = (p: Party) => p.name.length > 70 || p.street.length > 70 || p.number.length > 16 || p.zip.length > 16 || p.city.length > 35;
 const party = (p: Party) => ({ name: p.name.trim(), address: p.street.trim(), buildingNumber: p.number.trim() || undefined, zip: p.zip.trim(), city: p.city.trim(), country: p.country.trim().toUpperCase() });
 
+/** The library draws every dot of the code as its own element. One path looks the same and is about 15 times smaller. */
+export function compactBill(svg: string): string {
+  const dot = /<rect x="([\d.]+)mm" y="([\d.]+)mm" width="([\d.]+)mm" height="\3mm" fill="black" \/>/g;
+  const dots = [...svg.matchAll(dot)];
+  if (dots.length < 200) return svg;
+  const size = Number(dots[0][3]), count = Math.round(46 / size), rows: boolean[][] = Array.from({ length: count }, () => []);
+  for (const [, x, y] of dots) rows[Math.round(Number(y) / size)][Math.round(Number(x) / size)] = true;
+  let d = '';
+  rows.forEach((row, y) => { for (let x = 0; x < count; x++) if (row[x]) { const from = x; while (row[x + 1]) x++; d += `M${from} ${y}h${x - from + 1}v1H${from}z`; } });
+  let first = true;
+  return svg.replace(dot, () => { if (!first) return ''; first = false; return `<svg x="0" y="0" width="46mm" height="46mm" viewBox="0 0 ${count} ${count}"><path d="${d}" fill="black" shape-rendering="crispEdges" /></svg>`; });
+}
+
 /** "1'234.50", "1234,5" and "1234" are all fine. Returns null when it is not an amount. */
 export function parseAmount(input: string): number | null {
   const s = input.replace(/['’\s]/g, '').replace(',', '.');

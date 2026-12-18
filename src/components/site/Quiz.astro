@@ -1,0 +1,32 @@
+---
+// One question with three answers. Works without React; the score is kept in this browser.
+import { langOf, translator } from '../../lib/i18n';
+import { guides, say } from '../../lib/guides';
+interface Props { href: string; title: string }
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const { q, options, right, why } = guides[Astro.props.href].quiz;
+---
+
+<section class="mk-panel mk-quiz" data-quiz={Astro.props.href} data-right={right} data-yes={t('Correct!')} data-no={t('Not quite.')} data-score={t('{n} of {max} questions answered correctly', { n: '#', max: Object.keys(guides).length })}>
+  <header class="mk-panel-head"><h2>{Astro.props.title}</h2></header>
+  <p class="mk-quiz-q">{say(q, lang)}</p>
+  <div class="mk-quiz-options">{options.map((o) => <button type="button">{say(o, lang)}</button>)}</div>
+  <div aria-live="polite" hidden><p><strong></strong> {say(why, lang)}</p><p class="mk-hint"></p></div>
+</section>
+<script>
+  import { store } from '../../lib/browser';
+  import { celebrate } from '../../lib/celebrate';
+  for (const box of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    const buttons = [...box.querySelectorAll('button')], answer = box.querySelector<HTMLElement>('[aria-live]')!, right = Number(box.dataset.right);
+    buttons.forEach((b, i) => b.addEventListener('click', () => {
+      const ok = i === right, all = store.get<string[]>('quiz', []);
+      if (ok && !all.includes(box.dataset.quiz!)) { all.push(box.dataset.quiz!); store.set('quiz', all); }
+      buttons.forEach((x, n) => { x.disabled = true; x.classList.toggle('is-right', n === right); x.classList.toggle('is-wrong', n === i && !ok); });
+      answer.querySelector('strong')!.textContent = ok ? box.dataset.yes! : box.dataset.no!;
+      answer.querySelector('.mk-hint')!.textContent = box.dataset.score!.replace('#', String(all.length));
+      answer.hidden = false;
+      if (ok) celebrate(24);
+    }));
+  }
+</script>

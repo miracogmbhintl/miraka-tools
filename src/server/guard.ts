@@ -30,3 +30,7 @@ export async function guard(request: Request, here: URL, locals: App.Locals, buc
   const ok = env.ANALYZE_LIMITER ? (await env.ANALYZE_LIMITER.limit({ key })).success : await countRequest(key);
   if (!ok) throw new UserError(message, 429);
 }
+
+/** Agents often share one address (the servers of their provider), so they get more room than a single visitor. */
+export const agentLimit = (request: Request) => (tool: string) =>
+  countRequest(`${tool === 'check_website' ? 'agent-check' : 'agent'}:${request.headers.get('cf-connecting-ip') ?? 'unknown'}`, tool === 'check_website' ? 30 : 240);

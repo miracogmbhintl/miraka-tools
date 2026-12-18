@@ -1,3 +1,4 @@
+import { buildMetaTags } from '../lib/meta-tags';
 import { useEffect, useState } from 'react';
 import { baseUrl } from '../lib/base-url';
 import { queryParam, toWebUrl } from '../lib/browser';
@@ -6,7 +7,6 @@ import { openRequest, results } from '../lib/results';
 import { CopyButton, Field, Panel, Stage, TextField, Workbench } from './kit';
 import { lang, t } from '../lib/i18n';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 let ctx: CanvasRenderingContext2D | null = null;
 function cut(text: string, font: string, max: number): { text: string; over: boolean } {
@@ -46,18 +46,7 @@ export default function MetaTagsTool() {
   const desc = cut(v.description || t('Your description appears here. Say what people get on this page and why it is worth a click.'), '14px Arial', 920);
   const crumbs = url ? [url.hostname, ...url.pathname.split('/').filter(Boolean)].join(' › ') : host;
 
-  const tags = [
-    v.title && `<title>${esc(v.title)}</title>`,
-    v.description && `<meta name="description" content="${esc(v.description)}">`,
-    url && `<link rel="canonical" href="${esc(url.href)}">`,
-    '<meta property="og:type" content="website">',
-    v.site && `<meta property="og:site_name" content="${esc(v.site)}">`,
-    v.title && `<meta property="og:title" content="${esc(v.title)}">`,
-    v.description && `<meta property="og:description" content="${esc(v.description)}">`,
-    url && `<meta property="og:url" content="${esc(url.href)}">`,
-    image && `<meta property="og:image" content="${esc(image)}">`,
-    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
-  ].filter(Boolean).join('\n');
+  const tags = buildMetaTags({ ...v, url: url?.href ?? '', image });
 
   useEffect(() => {
     if (!v.title && !v.description) return;

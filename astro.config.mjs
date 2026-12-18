@@ -18,6 +18,20 @@ function patchViteErrorOverlay() {
   };
 }
 
+/** On the server the QR-bill is drawn without a browser, so it needs the Node build of its drawing library. */
+function serverSvgEngine() {
+  const file = (path) => new URL(`./node_modules/svg-engine/lib/node/esm/${path}.js`, import.meta.url).pathname;
+  return {
+    name: 'server-svg-engine',
+    enforce: 'pre',
+    resolveId(id, _, options) {
+      if (!options?.ssr) return null;
+      const part = /^svg-engine(?:\/(svg|calc))?$/.exec(id);
+      return part && file(part[1] ? `shared/exports/${part[1]}` : 'index');
+    },
+  };
+}
+
 /**
  * Astro integration to inject development-only scripts
  */
@@ -74,7 +88,7 @@ export default defineConfig({
     injectDevScript({scriptPath: '/generated/dev-only.js'}),
   ],
   vite: {
-    plugins: [tailwindcss(), patchViteErrorOverlay()],
+    plugins: [serverSvgEngine(), tailwindcss(), patchViteErrorOverlay()],
     server: {
       watch: {
         usePolling: true, // Enable polling for file watching in Docker

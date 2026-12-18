@@ -1,6 +1,10 @@
 ---
-import { ChevronRight, Gift } from 'lucide-react';
+import { Bot, ChevronRight, Gift } from 'lucide-react';
 import Main from '../layouts/main.astro';
+import RequestForm from '../components/RequestForm';
+import CallCard from '../components/site/CallCard.astro';
+import Quiz from '../components/site/Quiz.astro';
+import { quizOfTheDay } from '../lib/guides';
 import { baseUrl } from '../lib/base-url';
 import { langOf, localHref, translator } from '../lib/i18n';
 import { toolIcon } from '../lib/tool-icons';
@@ -29,7 +33,8 @@ const schema = {
     <span aria-hidden="true"><i></i></span>
   </div>
 
-  {groups.map((g) => (
+  {groups.map((g, i) => (
+    <>
     <section class={`mk-section${g === 'Take a break' ? ' is-play' : ''}`}>
       <h2>{t(g)}</h2>
       <div class="mk-cards">
@@ -66,6 +71,23 @@ const schema = {
         )}
       </div>
     </section>
+    {i === 0 && (
+      <section class="mk-section">
+        <h2>{t('Today')}</h2>
+        <div class="mk-cards mk-today">
+          <Quiz href={quizOfTheDay()} title={t('Question of the day')} />
+          <CallCard mode="call" />
+          <a class="mk-card" href={href('/agents')}>
+            <span class="mk-icon-box" aria-hidden="true"><Bot size={19} /></span>
+            <h3>{t('Your AI can work and play here too')}</h3>
+            <p>{t('Connect your assistant: it can check websites, create QR-bills and play our games.')}</p>
+            <span class="mk-open">{t('Connect')}<ChevronRight size={15} aria-hidden="true" /></span>
+          </a>
+        </div>
+        <RequestForm client:only="react" tool="Home" href="/" />
+      </section>
+    )}
+    </>
   ))}
 </Main>
 <script>

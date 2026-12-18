@@ -3,8 +3,8 @@ import { getSecret } from 'astro:env/server';
 import { translator } from '../../lib/i18n';
 import type { AnalyzeResponse } from '../../lib/audit-types';
 import { analyzeWithAI } from '../../server/ai';
-import { auditPage } from '../../server/audit';
-import { fetchPage, fetchSiteFile, UserError } from '../../server/fetch-page';
+import { checkSite } from '../../server/check-site';
+import { UserError } from '../../server/fetch-page';
 import { guard, json } from '../../server/guard';
 
 export const POST: APIRoute = async ({ request, locals, url: here }) => {
@@ -16,9 +16,7 @@ export const POST: APIRoute = async ({ request, locals, url: here }) => {
     await guard(request, here, locals, 'analyze', 'Too many checks in a short time. Try again in a minute.');
     if (typeof body?.url !== 'string' || !body.url || body.url.length > 2000) throw new UserError('Enter a website address.');
 
-    const fetched = await fetchPage(body.url);
-    const [robots, sitemap] = await Promise.all([fetchSiteFile(fetched.url.origin, '/robots.txt'), fetchSiteFile(fetched.url.origin, '/sitemap.xml')]);
-    const { page, findings, paragraphs } = auditPage({ ...fetched, robots, sitemap, noindexHeader: fetched.headers.get('x-robots-tag'), lang });
+    const { page, findings, paragraphs } = await checkSite(body.url, lang);
     const result: AnalyzeResponse = { page, findings, analysis: null, checkedAt: new Date().toISOString() };
 
     if (body.ai !== false) {

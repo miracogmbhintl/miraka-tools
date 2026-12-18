@@ -15,7 +15,7 @@ export const store = {
     try { const v = localStorage.getItem('miraka:' + key); return v === null ? fallback : (JSON.parse(v) as T); } catch { return fallback; }
   },
   set(key: string, value: unknown) {
-    try { localStorage.setItem('miraka:' + key, JSON.stringify(value)); } catch { /* not critical */ }
+    try { localStorage.setItem('miraka:' + key, JSON.stringify(value)); window.dispatchEvent(new CustomEvent('mk:store', { detail: key })); } catch { /* not critical */ }
   },
 };
 

@@ -6,7 +6,7 @@ import { getBrand } from '../lib/brand';
 import { downloadBlob } from '../lib/browser';
 import { lang, t } from '../lib/i18n';
 import { cleanRequest, newRef } from '../lib/request';
-import { results } from '../lib/results';
+import { onRequest, results } from '../lib/results';
 import { Booking } from './Booking';
 import { Field, TextField } from './kit';
 
@@ -32,7 +32,7 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
     setOpen(true);
     box.current?.scrollIntoView({ block: 'start' });
   };
-  useEffect(() => { window.addEventListener('mk:request', show); return () => window.removeEventListener('mk:request', show); }, []);
+  useEffect(() => onRequest(show), []);
 
   useEffect(() => { if (open) { box.current?.scrollIntoView({ block: 'start' }); box.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true }); } }, [open]);
 
@@ -67,7 +67,7 @@ export default function RequestForm({ tool, href, prompt = false }: { tool: stri
     <section className="mk-handover" id="request" ref={box}>
       <div>
         <h2>{finished ? t('Now choose a time') : t('Create a free request')}</h2>
-        {!finished && <p>{t('Send us your result and choose a time for a free 20-minute call. We prepare with your details, so we can start straight away.')}</p>}
+        {!finished && <p>{entries.length ? t('Send us your result and choose a time for a free 20-minute call. We prepare with your details, so we can start straight away.') : t('Tell us briefly what it is about and choose a time for a free 20-minute call.')}</p>}
       </div>
       {finished ? (
         <>

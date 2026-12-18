@@ -1,8 +1,9 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { baseUrl } from '../lib/base-url';
 import { getBrand } from '../lib/brand';
 import { handover } from '../lib/handover';
 import { lang, t } from '../lib/i18n';
+import { onRequest } from '../lib/results';
 import { Field, TextField } from './kit';
 
 const EMAIL = 'office@miraka.ch';
@@ -10,6 +11,9 @@ const EMAIL = 'office@miraka.ch';
 export default function HandoverForm({ tool }: { tool: string }) {
   const attached = useSyncExternalStore(handover.subscribe, handover.get);
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => onRequest(() => { setOpen(true); box.current?.scrollIntoView({ block: 'center' }); }), []);
+  useEffect(() => { if (open) { box.current?.scrollIntoView({ block: 'center' }); box.current?.querySelector('input')?.focus({ preventScroll: true }); } }, [open]);
   const [v, setV] = useState(() => { const b = getBrand(); return { name: b.person, email: b.email, message: '', trap: '' }; });
   const [attach, setAttach] = useState(true);
   const [agreed, setAgreed] = useState(false);
@@ -34,14 +38,16 @@ export default function HandoverForm({ tool }: { tool: string }) {
   // Mail programs cut off long links, so the attachment is shortened there.
   const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(`Miraka Tools: ${tool}`)}&body=${encodeURIComponent([v.message, v.name, attachment.slice(0, 1200)].filter(Boolean).join('\n\n'))}`;
 
+  // Closed until the button beside the tool opens it.
+  if (!open) return null;
   return (
-    <section className="mk-handover">
+    <section className="mk-handover" ref={box}>
       <div>
         <h2>{t('Let Miraka do it for you')}</h2>
         <p>{t('Tell us what you need and we will get back to you.')}</p>
       </div>
       {state === 'sent' ? <p className="mk-sent" role="status">{t('Your request has been sent. We will reply to {email}.', { email: v.email })}</p>
-        : !open ? <div><button type="button" className="mk-btn mk-btn-go" onClick={() => setOpen(true)}>{t('Send a request')}</button></div> : (
+        : (
           <form onSubmit={send}>
             <div className="mk-row"><TextField label={t('Your name')} value={v.name} onChange={set('name')} required maxLength={120} autoComplete="name" /><TextField label={t('Your email')} type="email" value={v.email} onChange={set('email')} required maxLength={200} autoComplete="email" /></div>
             <Field label={t('What do you need?')}>{(id) => <textarea id={id} className="mk-input" value={v.message} onChange={(e) => set('message')(e.target.value)} required maxLength={8000} />}</Field>
