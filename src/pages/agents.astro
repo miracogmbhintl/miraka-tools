@@ -69,6 +69,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `$
       <section class="mk-panel">
         <h2>{t('What happens to the data')}</h2>
         <p>{t('We do not store what agents enter. The website check opens the address you name. Bank details and contacts are only accepted through the connection, never in a web address.')}</p>
+        <p><a class="mk-link" href={localHref('/privacy', lang)}>{t('Privacy')}</a> <a class="mk-link" href={localHref('/terms', lang)}>{t('Terms of use')}</a></p>
         <p class="mk-hint">{t('Your AI can make mistakes. Check a QR-bill with your banking app before you send it.')}</p>
       </section>
       <CallCard mode="call" />

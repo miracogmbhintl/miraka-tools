@@ -1,10 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "ch.miraka.tools/miraka-tools",
+  "name": "io.github.miracogmbhintl/miraka-tools",
   "title": "Miraka Tools",
   "description": "Swiss QR-bill, website check, QR codes, signatures and small games. Free, no login.",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "websiteUrl": "https://tools.miraka.ch/agents",
-  "repository": { "url": "https://github.com/miracogmbhintl/miraka-tools", "source": "github" },
-  "remotes": [{ "type": "streamable-http", "url": "https://tools.miraka.ch/mcp" }]
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://tools.miraka.ch/mcp"
+    }
+  ]
 }

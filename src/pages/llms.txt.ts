@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { articles } from '../lib/articles';
+import { articlePath, articles } from '../lib/articles';
 import { tools } from '../lib/tools';
 import { agentTools } from '../server/agent-tools';
 
@@ -25,7 +25,7 @@ ${tools.map((x) => `- [${x.name}](${origin}${x.href}): ${x.summary}`).join('\n')
 
 ## Guides
 
-${articles.map((a) => `- [${a.title[0]}](${origin}/guides/${a.slug}): ${a.description[0]}`).join('\n')}
+${articles.map((a) => `- [${a.title[0]}](${origin}${articlePath(a)}): ${a.description[0]}`).join('\n')}
 
 ## Contact
 

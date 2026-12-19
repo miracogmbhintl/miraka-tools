@@ -3,7 +3,7 @@ type Text = [en: string, de: string];
 export interface Section { h: Text; p?: Text[]; list?: Text[]; steps?: Text[]; code?: string; image?: never }
 export interface Article {
   slug: string; title: Text; description: Text; lead: Text; updated: string; tool?: { href: string; label: Text };
-  sections: Section[]; faq: [q: Text, a: Text][]; sources: [name: string, url: string][]; docs?: boolean;
+  sections: Section[]; faq: [q: Text, a: Text][]; sources: [name: string, url: string][]; docs?: boolean; /** Legal page at /<slug>, not listed among the guides. */ legal?: boolean;
 }
 const MCP = 'https://tools.miraka.ch/mcp';
 
@@ -180,5 +180,61 @@ export const articles: Article[] = [
     ],
     faq: [], sources: [['Model Context Protocol', 'https://modelcontextprotocol.io/specification/2026-07-28']],
   },
+  {
+    slug: 'privacy', updated: '2026-12-19', legal: true,
+    title: ['Privacy at Miraka Tools', 'Datenschutz bei Miraka Tools'],
+    description: ['What happens to your data in the tools on tools.miraka.ch and when an AI assistant uses them.', 'Was mit Ihren Daten in den Tools auf tools.miraka.ch geschieht, und was gilt, wenn ein KI-Assistent sie nutzt.'],
+    lead: ['This page covers tools.miraka.ch and the connection for AI assistants. Responsible: Miraka & Co. GmbH, Elisabethenstrasse 41, 4051 Basel, Switzerland, office@miraka.ch.', 'Diese Seite gilt für tools.miraka.ch und die Verbindung für KI-Assistenten. Verantwortlich: Miraka & Co. GmbH, Elisabethenstrasse 41, 4051 Basel, office@miraka.ch.'],
+    sections: [
+      { h: ['AI assistants (MCP)', 'KI-Assistenten (MCP)'], list: [
+        ['What we receive: only what the assistant passes to a tool, for example a web address or the details for a QR-bill. We do not see the rest of the chat.', 'Was wir erhalten: nur, was der Assistent an ein Tool übergibt, zum Beispiel eine Webadresse oder die Angaben für eine QR-Rechnung. Den übrigen Chat sehen wir nicht.'],
+        ['What for: only to create the answer. We do not store the content, do not use it for advertising or training and do not sell it.', 'Wozu: nur, um die Antwort zu erstellen. Wir speichern den Inhalt nicht, nutzen ihn nicht für Werbung oder Training und verkaufen ihn nicht.'],
+        ['For website checks our server opens the public address that was named.', 'Beim Website-Check öffnet unser Server die genannte öffentliche Adresse.'],
+        ['The terms of the respective provider apply to the assistant itself.', 'Für den Assistenten selbst gelten die Bestimmungen des jeweiligen Anbieters.'],
+      ] },
+      { h: ['Tools in the browser', 'Tools im Browser'], p: [
+        ['Images, QR-bills, QR codes, signatures and the brand kit are processed in your browser. Entries, records and results are stored only there. Results for a request are removed after 30 days. You can delete everything at any time by clearing the website data in your browser.', 'Bilder, QR-Rechnungen, QR-Codes, Signaturen und das Marken-Profil werden in Ihrem Browser verarbeitet. Eingaben, Rekorde und Resultate sind nur dort gespeichert. Resultate für eine Anfrage werden nach 30 Tagen entfernt. Sie können alles jederzeit löschen, indem Sie die Websitedaten im Browser entfernen.'],
+      ] },
+      { h: ['Website check with AI assessment', 'Website-Check mit KI-Einschätzung'], p: [
+        ['If you check a single page on our website, its address and text go to OpenAI for the written assessment. This does not happen for a whole website or for calls by AI assistants.', 'Prüfen Sie auf unserer Website eine einzelne Seite, gehen deren Adresse und Text für die Einschätzung an OpenAI. Beim Check der ganzen Website und bei Aufrufen durch KI-Assistenten geschieht das nicht.'],
+      ] },
+      { h: ['Requests, codes and appointments', 'Anfragen, Codes und Termine'], p: [
+        ['If you send a form, we receive your details and the results you selected, in order to answer you. An email service (Resend) delivers the message. Appointments run through Calendly, which loads only when you open the calendar after a request or a bonus.', 'Senden Sie ein Formular ab, erhalten wir Ihre Angaben und die ausgewählten Resultate, um Ihnen zu antworten. Die Nachricht stellt ein E-Mail-Dienst zu (Resend). Termine laufen über Calendly. Der Kalender wird erst nach einer Anfrage oder beim Bonus geladen.'],
+      ] },
+      { h: ['Hosting, protection and statistics', 'Hosting, Schutz und Statistik'], list: [
+        ['Cloudflare hosts the website and processes technical connection data such as the IP address.', 'Cloudflare betreibt die Website technisch und verarbeitet dabei Verbindungsdaten wie die IP-Adresse.'],
+        ['To prevent abuse we count calls per IP address for one minute.', 'Um Missbrauch zu verhindern, zählen wir Aufrufe pro IP-Adresse während einer Minute.'],
+        ['The web pages use Google Analytics to measure visits. The connection for AI assistants does not.', 'Die Webseiten nutzen Google Analytics, um Besuche zu messen. Die Verbindung für KI-Assistenten nutzt es nicht.'],
+        ['These providers can also process data outside Switzerland, in particular in the USA.', 'Diese Anbieter können Daten auch ausserhalb der Schweiz verarbeiten, insbesondere in den USA.'],
+      ] },
+      { h: ['Your rights', 'Ihre Rechte'], p: [
+        ['Write to office@miraka.ch if you want information about your data or want it corrected or deleted. The general privacy policy of Miraka & Co. at miraka.ch/legal/datenschutz applies in addition.', 'Schreiben Sie an office@miraka.ch, wenn Sie Auskunft über Ihre Daten möchten oder sie berichtigen oder löschen lassen wollen. Ergänzend gilt die allgemeine Datenschutzerklärung von Miraka & Co. unter miraka.ch/legal/datenschutz.'],
+      ] },
+    ], faq: [], sources: [],
+  },
+  {
+    slug: 'terms', updated: '2026-12-19', legal: true,
+    title: ['Terms of use for Miraka Tools', 'Nutzungsbedingungen für Miraka Tools'],
+    description: ['Short rules for the free tools, the games and the connection for AI assistants on tools.miraka.ch.', 'Kurze Regeln für die kostenlosen Tools, die Spiele und die Verbindung für KI-Assistenten auf tools.miraka.ch.'],
+    lead: ['Miraka & Co. GmbH in Basel offers the tools on tools.miraka.ch free of charge. By using them, directly or through an AI assistant, you accept these rules.', 'Die Miraka & Co. GmbH in Basel stellt die Tools auf tools.miraka.ch kostenlos zur Verfügung. Mit der Nutzung, direkt oder über einen KI-Assistenten, akzeptieren Sie diese Regeln.'],
+    sections: [
+      { h: ['What you may do', 'Was Sie dürfen'], p: [['You may use the tools and the results privately and for your business. What you create with them belongs to you, as far as we are concerned.', 'Sie dürfen die Tools und die Ergebnisse privat und geschäftlich nutzen. Was Sie damit erstellen, gehört aus unserer Sicht Ihnen.']] },
+      { h: ['What is not allowed', 'Was nicht erlaubt ist'], list: [
+        ['Illegal or deceptive content, for example forged invoices.', 'Rechtswidrige oder täuschende Inhalte, zum Beispiel gefälschte Rechnungen.'],
+        ['Overloading or attacking our service or checked websites, or getting around the limits.', 'Unseren Dienst oder geprüfte Websites überlasten oder angreifen, oder die Grenzen umgehen.'],
+        ['Entering data of other people without being allowed to.', 'Daten anderer Personen eingeben, ohne dazu berechtigt zu sein.'],
+      ] },
+      { h: ['Please check the results', 'Bitte prüfen Sie die Ergebnisse'], p: [
+        ['Results can contain mistakes, especially if an AI assistant enters the details. Scan a QR-bill with your banking app before you send it. Miraka Tools does not make payments. A website check is no legal advice and no guarantee for rankings.', 'Ergebnisse können Fehler enthalten, besonders wenn ein KI-Assistent die Angaben einträgt. Scannen Sie eine QR-Rechnung mit Ihrer Banking-App, bevor Sie sie verschicken. Miraka Tools führt keine Zahlungen aus. Ein Website-Check ist keine Rechtsberatung und keine Garantie für Platzierungen.'],
+      ] },
+      { h: ['Availability and liability', 'Verfügbarkeit und Haftung'], p: [
+        ['The service is provided as it is. We may change, limit or stop it. As far as the law allows, we are not liable for damage resulting from its use.', 'Wir stellen den Dienst so zur Verfügung, wie er ist. Wir dürfen ihn ändern, einschränken oder einstellen. Soweit das Gesetz es zulässt, haften wir nicht für Schäden aus der Nutzung.'],
+      ] },
+      { h: ['Law and contact', 'Recht und Kontakt'], p: [['Swiss law applies. Questions: office@miraka.ch.', 'Es gilt Schweizer Recht. Fragen: office@miraka.ch.']] },
+    ], faq: [], sources: [],
+  },
 ];
+/** Guides shown in lists. */
+export const listed = articles.filter((a) => !a.legal);
+export const articlePath = (a: Article) => (a.legal ? `/${a.slug}` : `/guides/${a.slug}`);
 export const articleFor: Record<string, string> = { '/qr-bill': 'swiss-qr-bill', '/analysis': 'website-check', '/seo-setup': 'ai-visibility' };

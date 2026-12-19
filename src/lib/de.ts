@@ -1,5 +1,7 @@
 /** German (Switzerland) texts, keyed by the English source text. */
 export const de: Record<string, string> = {
+  "Privacy": "Datenschutz",
+  "Terms of use": "Nutzungsbedingungen",
   "The website answers with and without www. Redirect {from} permanently to {host}.": "Die Website antwortet mit und ohne www. Leiten Sie {from} dauerhaft auf {host} weiter.",
   "It names the address with or without www, but this page answers at the other one. Redirect this address permanently to the preferred one.": "Sie nennt die Adresse mit oder ohne www, die Seite antwortet aber auch unter der anderen. Leiten Sie diese Adresse dauerhaft auf die bevorzugte weiter.",
   "Guides": "Ratgeber",

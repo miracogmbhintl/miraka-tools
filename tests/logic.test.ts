@@ -358,7 +358,7 @@ test('holiday games: every week and every house can be completed, by people and 
 test('guides: complete in both languages, Swiss spelling, short titles, working links', async () => {
   const { articles, articleFor } = await import('../src/lib/articles.ts'); const { guides } = await import('../src/lib/guides.ts'); const { tools } = await import('../src/lib/tools.ts');
   const texts = JSON.stringify([articles, guides]); assert.ok(!texts.includes('ß') || texts.match(/ß/g)!.length <= 4, 'ß only where it is the topic');
-  for (const a of articles) { for (const i of [0, 1]) { assert.ok(a.title[i].length <= 62, a.title[i]); assert.ok(a.description[i].length >= 70 && a.description[i].length <= 165, `${a.description[i].length} ${a.description[i]}`); } assert.ok(tools.some((x) => x.href === a.tool!.href) || a.tool!.href === '/agents'); }
+  for (const a of articles) { for (const i of [0, 1]) { assert.ok(a.title[i].length <= 62, a.title[i]); assert.ok(a.description[i].length >= 70 && a.description[i].length <= 165, `${a.description[i].length} ${a.description[i]}`); } if (a.tool) assert.ok(tools.some((x) => x.href === a.tool!.href) || a.tool.href === '/agents'); }
   for (const s of Object.values(articleFor)) assert.ok(articles.some((a) => a.slug === s));
   for (const x of tools) { assert.ok(guides[x.href], x.href); for (const n of guides[x.href].next) assert.ok(tools.some((y) => y.href === n), n); }
 });
