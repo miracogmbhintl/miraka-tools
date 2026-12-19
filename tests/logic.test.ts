@@ -362,3 +362,15 @@ test('guides: complete in both languages, Swiss spelling, short titles, working 
   for (const s of Object.values(articleFor)) assert.ok(articles.some((a) => a.slug === s));
   for (const x of tools) { assert.ok(guides[x.href], x.href); for (const n of guides[x.href].next) assert.ok(tools.some((y) => y.href === n), n); }
 });
+
+test('QR-bill drawing for agents keeps the Swiss cross', async () => {
+  const { checkBill, compactBill } = await import('../src/lib/qr-bill.ts'); const { SwissQRBill } = await import('swissqrbill/svg');
+  const none = { name: '', street: '', number: '', zip: '', city: '', country: 'CH' };
+  const { data } = checkBill({ iban: 'CH9300762011623852957', creditor: { ...none, name: 'Muster AG', zip: '4051', city: 'Basel' }, debtor: none, currency: 'CHF', amount: '150.00', reference: '2027014', message: '' });
+  const full = new SwissQRBill(data!, { language: 'DE' }).toString(), small = compactBill(full);
+  assert.ok(small.length < full.length / 5);
+  const others = (svg: string) => [...svg.matchAll(/<rect[^>]*width="([\d.]+)mm"[^>]*>/g)].map((m) => m[0]);
+  const dotSize = /<rect[^>]*width="([\d.]+)mm" height="\1mm" fill="black"/.exec(full)![1];
+  const keep = others(full).filter((r) => !r.includes(`width="${dotSize}mm"`));
+  assert.ok(keep.length >= 1, 'cross in the original'); assert.deepEqual(others(small), keep);
+});

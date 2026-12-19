@@ -16,12 +16,13 @@ export function compactBill(svg: string): string {
   const dot = /<rect x="([\d.]+)mm" y="([\d.]+)mm" width="([\d.]+)mm" height="\3mm" fill="black" \/>/g;
   const dots = [...svg.matchAll(dot)];
   if (dots.length < 200) return svg;
+  // The black square behind the Swiss cross is larger than a dot and has to stay.
   const size = Number(dots[0][3]), count = Math.round(46 / size), rows: boolean[][] = Array.from({ length: count }, () => []);
-  for (const [, x, y] of dots) rows[Math.round(Number(y) / size)][Math.round(Number(x) / size)] = true;
+  for (const [, x, y, w] of dots) if (w === dots[0][3]) rows[Math.round(Number(y) / size)][Math.round(Number(x) / size)] = true;
   let d = '';
   rows.forEach((row, y) => { for (let x = 0; x < count; x++) if (row[x]) { const from = x; while (row[x + 1]) x++; d += `M${from} ${y}h${x - from + 1}v1H${from}z`; } });
   let first = true;
-  return svg.replace(dot, () => { if (!first) return ''; first = false; return `<svg x="0" y="0" width="46mm" height="46mm" viewBox="0 0 ${count} ${count}"><path d="${d}" fill="black" shape-rendering="crispEdges" /></svg>`; });
+  return svg.replace(dot, (all, _x, _y, w) => { if (w !== dots[0][3]) return all; if (!first) return ''; first = false; return `<svg x="0" y="0" width="46mm" height="46mm" viewBox="0 0 ${count} ${count}"><path d="${d}" fill="black" shape-rendering="crispEdges" /></svg>`; });
 }
 
 /** "1'234.50", "1234,5" and "1234" are all fine. Returns null when it is not an amount. */
