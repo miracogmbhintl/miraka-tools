@@ -1,5 +1,15 @@
 /** German (Switzerland) texts, keyed by the English source text. */
 export const de: Record<string, string> = {
+  "Swiss QR-bill": "QR-Rechnung",
+  "Check a page": "Seite prüfen",
+  "Play a game": "Spiel spielen",
+  "Create a QR code for miraka.ch.": "Erstelle einen QR-Code für miraka.ch.",
+  "Create a QR-bill over CHF 150 for invoice 2027014 of Muster AG in Basel.": "Erstelle eine QR-Rechnung über CHF 150 zur Rechnung 2027014 der Muster AG in Basel.",
+  "Check the page miraka.ch.": "Prüfe die Seite miraka.ch.",
+  "Check the whole website miraka.ch and name the most important fixes.": "Prüfe die ganze Website miraka.ch und nenne die wichtigsten Punkte.",
+  "Play tic tac toe and take the centre field.": "Spiel Tic Tac Toe und nimm das mittlere Feld.",
+  "The agent calls:": "Der Agent ruft auf:",
+  "Result as a picture": "Ergebnis als Bild",
   "Privacy": "Datenschutz",
   "Terms of use": "Nutzungsbedingungen",
   "The website answers with and without www. Redirect {from} permanently to {host}.": "Die Website antwortet mit und ohne www. Leiten Sie {from} dauerhaft auf {host} weiter.",
