@@ -315,6 +315,15 @@ test('whole website: pages, broken links, duplicates and the second domain', asy
     assert.deepEqual(r.broken.map((b) => new URL(b.url).pathname), ['/weg']); assert.equal(r.redirected.length, 1);
     assert.equal(r.sameTitle.length, 1); assert.equal(r.domain?.status, 'pass'); assert.equal(r.sitemapPages, 2);
     assert.ok(!seen.some((u) => /fremd|andere/.test(u)), 'never leaves the website'); assert.ok(seen.length < 45);
+    // Both addresses answer, canonical and sitemap name the one without www.
+    globalThis.fetch = (async (u: URL | string) => {
+      const x = new URL(String(u));
+      if (x.pathname === '/sitemap.xml') return new Response('<urlset><url><loc>https://firma-muster.ch/team</loc></url></urlset>');
+      if (x.pathname === '/robots.txt') return new Response('', { status: 404 });
+      return new Response(`<html><head><link rel="canonical" href="https://firma-muster.ch${x.pathname}"></head><body><h1>Dachdecker in Basel</h1></body></html>`, { headers: { 'content-type': 'text/html' } });
+    }) as typeof fetch;
+    const two = await checkWholeSite('https://www.firma-muster.ch/', 'de');
+    assert.equal(two.sitemapPages, 1); assert.equal(two.pages.length, 2); assert.match(two.domain!.found, /www\.firma-muster\.ch dauerhaft auf firma-muster\.ch/);
   } finally { globalThis.fetch = original; }
 });
 

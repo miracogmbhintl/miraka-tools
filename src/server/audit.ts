@@ -58,7 +58,9 @@ export function auditPage({ url, html, bytes, responseMs, robots, sitemap, noind
   const general = h1.filter(Boolean).length === 1 && tooGeneral(h1.find(Boolean)!);
   add('Search', 'h1', 'Main heading', general ? 'warn' : h1.filter(Boolean).length === 1 ? 'pass' : h1.length ? 'warn' : 'fail', h1.length === 0 ? t('There is no H1 heading.') : h1.length === 1 ? (h1[0] ? `"${h1[0]}"` : t('The H1 heading has no text.')) : t('{n} H1 headings on one page.', { n: h1.length }), general ? 'This heading is very general. Say what you offer, and where if that matters.' : 'Use exactly one H1 that says what the page is about.');
   const elsewhere = !!canonical && absolute(canonical).split(/[?#]/)[0].replace(/\/$/, '') !== `${url.origin}${url.pathname}`.replace(/\/$/, '');
-  add('Search', 'canonical', 'Preferred address (canonical)', canonical && !elsewhere ? 'pass' : 'warn', canonical ? absolute(canonical) : t('Not set.'), elsewhere ? 'It points to another address. That is only right if this page is a copy. Check it.' : 'Set a canonical link so that duplicate addresses count as one page.');
+  const plain = (u: string) => u.split(/[?#]/)[0].replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const sameButWww = elsewhere && plain(absolute(canonical)) === plain(url.href);
+  add('Search', 'canonical', 'Preferred address (canonical)', canonical && !elsewhere ? 'pass' : 'warn', canonical ? absolute(canonical) : t('Not set.'), elsewhere && sameButWww ? 'It names the address with or without www, but this page answers at the other one. Redirect this address permanently to the preferred one.' : elsewhere ? 'It points to another address. That is only right if this page is a copy. Check it.' : 'Set a canonical link so that duplicate addresses count as one page.');
   if (sitemap) {
     const listed = /^\s*sitemap:/im.test(robots?.text ?? '');
     add('Search', 'sitemap', 'Sitemap', sitemap.ok || listed ? 'pass' : 'warn', sitemap.ok ? t('sitemap.xml found.') : listed ? t('Listed in robots.txt.') : t('No sitemap.xml found.'), 'Publish a sitemap and submit it in Google Search Console.');
@@ -88,5 +90,5 @@ export function auditPage({ url, html, bytes, responseMs, robots, sitemap, noind
   add('Technical', 'icon', 'Browser icon', icon ? 'pass' : 'warn', icon ? t('Set.') : t('No icon declared in the page.'), 'Add a favicon so that tabs and bookmarks are recognizable.');
 
   const page: PageFacts = { url: url.href, title, description: description || ogDescription, image: /^https?:/.test(absolute(ogImage)) && ogImage ? absolute(ogImage) : '', siteName: meta('og:site_name'), headings, words, links: links.length, images: imgs.length, responseMs, htmlBytes: bytes };
-  return { page, findings, paragraphs, links: [...new Set(hrefs.map((h) => absolute(h).split('#')[0]).filter((h) => h.startsWith(`${url.origin}/`)))] };
+  return { page, findings, paragraphs, canonical: canonical ? absolute(canonical) : '', links: [...new Set(hrefs.map((h) => absolute(h).split('#')[0]).filter((h) => h.startsWith(`${url.origin}/`)))] };
 }

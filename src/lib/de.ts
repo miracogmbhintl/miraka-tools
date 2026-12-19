@@ -1,5 +1,7 @@
 /** German (Switzerland) texts, keyed by the English source text. */
 export const de: Record<string, string> = {
+  "The website answers with and without www. Redirect {from} permanently to {host}.": "Die Website antwortet mit und ohne www. Leiten Sie {from} dauerhaft auf {host} weiter.",
+  "It names the address with or without www, but this page answers at the other one. Redirect this address permanently to the preferred one.": "Sie nennt die Adresse mit oder ohne www, die Seite antwortet aber auch unter der anderen. Leiten Sie diese Adresse dauerhaft auf die bevorzugte weiter.",
   "Guides": "Ratgeber",
   "Miraka & Co., Basel. Updated on {date}.": "Miraka & Co., Basel. Aktualisiert am {date}.",
   "All tools": "Alle Tools",
@@ -65,7 +67,6 @@ export const de: Record<string, string> = {
   "Add a text or an aria-label, for example for icons of social networks.": "Ergänzen Sie einen Text oder ein aria-label, zum Beispiel bei Symbolen von sozialen Netzwerken.",
   "Redirects permanently to {host}.": "Leitet dauerhaft auf {host} weiter.",
   "Redirects to {host}, but only temporarily ({status}).": "Leitet auf {host} weiter, aber nur vorübergehend ({status}).",
-  "Shows its own copy of the website. Redirect it permanently to {host}.": "Zeigt eine eigene Kopie der Website. Leiten Sie sie dauerhaft auf {host} weiter.",
   "Answers with status {status}.": "Antwortet mit Status {status}.",
   "Home page": "Startseite",
   "Search and sharing": "Suche und Teilen",

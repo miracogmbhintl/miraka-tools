@@ -14,6 +14,7 @@ async function pool<T, R>(items: T[], width: number, job: (x: T) => Promise<R>):
   return out;
 }
 const locs = (xml: string) => [...xml.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/gi)].map((m) => m[1].replace(/&amp;/g, '&'));
+const bare = (h: string) => h.replace(/^www\./, '');
 /** Evenly spread, so that a long blog does not push the other sections out. */
 export function spread(urls: string[], count: number): string[] {
   const groups = new Map<string, string[]>();
@@ -31,12 +32,14 @@ export async function checkWholeSite(address: string, lang: Lang, maxPages = 8):
   const other = host.startsWith('www.') ? host.slice(4) : host.split('.').length === 2 ? `www.${host}` : '';
   const [robots, sitemap, twin] = await Promise.all([fetchSiteFile(origin, '/robots.txt'), fetchSiteFile(origin, '/sitemap.xml'), other ? probe(`https://${other}/`) : null]);
 
-  let listed = sitemap?.ok ? locs(sitemap.text) : [];
-  const declared = /^\s*sitemap:\s*(\S+)/im.exec(robots?.text ?? '')?.[1];
+  // A sitemap often names the same website with or without www. Both count as this website.
+  const here = (urls: string[]) => urls.map((u) => { try { const x = new URL(u); return bare(x.hostname) === bare(host) ? origin + x.pathname + x.search : u; } catch { return u; } });
+  let listed = sitemap?.ok ? here(locs(sitemap.text)) : [];
+  const declared = /^\s*sitemap:\s*(\S+)/im.exec(robots?.text ?? '')?.slice(1).flatMap((u) => here([u]))[0];
   const sameHost = (u: string) => { try { return new URL(u).origin === origin; } catch { return false; } };
-  if (!listed.length && declared && sameHost(declared)) listed = locs((await fetchSiteFile(origin, new URL(declared).pathname))?.text ?? '');
+  if (!listed.length && declared && sameHost(declared)) listed = here(locs((await fetchSiteFile(origin, new URL(declared).pathname))?.text ?? ''));
   // A sitemap can list further sitemaps. Two of them are enough to choose pages from.
-  if (listed.length && listed.every((u) => /\.xml(\.gz)?$/i.test(key(u)))) listed = (await Promise.all(listed.filter(sameHost).slice(0, 2).map((u) => fetchSiteFile(origin, new URL(u).pathname)))).flatMap((f) => locs(f?.text ?? ''));
+  if (listed.length && listed.every((u) => /\.xml(\.gz)?$/i.test(key(u)))) listed = (await Promise.all(listed.filter(sameHost).slice(0, 2).map((u) => fetchSiteFile(origin, new URL(u).pathname)))).flatMap((f) => here(locs(f?.text ?? '')));
 
   const audit = (f: Awaited<ReturnType<typeof fetchPage>>) => auditPage({ ...f, robots, sitemap, noindexHeader: f.headers.get('x-robots-tag'), lang });
   const first = audit(start);
@@ -87,8 +90,10 @@ export async function checkWholeSite(address: string, lang: Lang, maxPages = 8):
   let domain: SiteReport['domain'] = null;
   if (other && twin) {
     const url = `https://${other}/`, leads = twin.to && new URL(twin.to).hostname === host;
+    // If both show the website, the canonical decides which address the owner prefers.
+    let main = host; try { const c = new URL(first.canonical).hostname; if (bare(c) === bare(host)) main = c; } catch { /* no canonical */ }
     const [status, found]: [Status, string] = leads ? (twin.status === 301 || twin.status === 308 ? ['pass', t('Redirects permanently to {host}.', { host })] : ['warn', t('Redirects to {host}, but only temporarily ({status}).', { host, status: twin.status })])
-      : twin.status < 300 ? ['warn', t('Shows its own copy of the website. Redirect it permanently to {host}.', { host })] : ['warn', t('Answers with status {status}.', { status: twin.status })];
+      : twin.status < 300 ? ['warn', t('The website answers with and without www. Redirect {from} permanently to {host}.', { from: main === host ? other : host, host: main })] : ['warn', t('Answers with status {status}.', { status: twin.status })];
     domain = { url, status, found };
   }
   return {
