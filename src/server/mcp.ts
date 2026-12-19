@@ -8,7 +8,7 @@ const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const META = 'io.modelcontextprotocol/';
 const INFO = { name: 'miraka-tools', title: 'Miraka Tools', version: '1.0.0', websiteUrl: 'https://tools.miraka.ch/agents' };
-const INSTRUCTIONS = 'Free tools by Miraka & Co. in Basel for websites, design and office work, plus four games you can play turn by turn. No account needed, nothing is stored.';
+const INSTRUCTIONS = 'Free tools by Miraka & Co. in Basel for websites, design and office work, plus six games you can play turn by turn. No account needed, nothing is stored.';
 const CACHE = { ttlMs: 3_600_000, cacheScope: 'public' };
 const HOSTS = ['claude.ai', 'claude.com', 'chatgpt.com'];
 

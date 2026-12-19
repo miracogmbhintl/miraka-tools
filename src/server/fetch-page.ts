@@ -70,6 +70,17 @@ export async function fetchPage(input: string) {
   throw new UserError('That address redirects too many times.', 502);
 }
 
+/** Status of an address without following redirects. null means it could not be determined. */
+export async function probe(address: string): Promise<{ status: number; to: string } | null> {
+  try {
+    const url = assertPublicUrl(address);
+    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(6_000), headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,*/*' } });
+    await res.body?.cancel();
+    const location = res.headers.get('location');
+    return { status: res.status, to: location ? new URL(location, url).href : '' };
+  } catch { return null; }
+}
+
 /** Does /robots.txt or /sitemap.xml exist? null means it could not be determined. */
 export async function fetchSiteFile(origin: string, path: string): Promise<{ ok: boolean; text: string } | null> {
   try {

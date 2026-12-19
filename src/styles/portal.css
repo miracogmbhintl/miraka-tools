@@ -224,7 +224,7 @@ a.mk-card:hover .mk-open { background: var(--mk-ink); border-color: var(--mk-ink
 
 /* Games: narrow controls, as much playing field as the screen offers */
 @media (min-width: 861px) {
-  .mk-bench:has(.mk-arcade, .mk-board) { grid-template-columns: 270px minmax(0, 1fr); }
+  .mk-bench:has(.mk-arcade, .mk-board, .mk-house) { grid-template-columns: 270px minmax(0, 1fr); }
   .mk-arcade { aspect-ratio: auto; height: clamp(420px, 70vh, 860px); max-height: none; }
   .mk-stage:has(.mk-board) { padding: 20px; background: var(--mk-play-soft); }
   .mk-board { width: min(100%, 70vh); border-radius: 14px; overflow: hidden; }
@@ -256,3 +256,56 @@ a.mk-card:hover .mk-open { background: var(--mk-ink); border-color: var(--mk-ink
 .mk-sample { margin-top: 6px; background: #fafafa; box-shadow: none; border-style: dashed; border-color: #d1d5db; }
 .mk-sample ul { display: grid; gap: 10px 24px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 6px; }
 .mk-sample li { display: flex; align-items: center; gap: 10px; font-weight: 620; }
+
+/* Website check: scope, scores and page list */
+.mk-scope { margin-top: 12px; max-width: 520px; }
+.mk-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
+.mk-scores dt { font-size: 12.5px; font-weight: 700; color: var(--mk-muted); }
+.mk-scores dd { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px; }
+.mk-scores b { font-size: 24px; font-weight: 840; letter-spacing: -0.03em; }
+.mk-scores i { height: 8px; border-radius: 99px; background: #e5e7eb; overflow: hidden; }
+.mk-scores span { display: block; height: 100%; border-radius: inherit; background: var(--mk-accent); }
+.mk-break { overflow-wrap: anywhere; }
+.mk-pages details { border-top: 1px solid var(--mk-line); }
+.mk-pages details:first-child { border-top: 0; }
+.mk-pages summary { display: flex; justify-content: space-between; gap: 12px; min-height: 48px; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
+.mk-pages summary span { flex: none; color: var(--mk-muted); font-weight: 640; }
+.mk-pages details > p { margin-bottom: 12px; }
+.mk-pages details > ul { margin-bottom: 20px; }
+@media (max-width: 640px) { .mk-scores { grid-template-columns: minmax(0, 1fr); } .mk-scores div { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } }
+
+/* Holiday games */
+.mk-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mk-card-season { background: var(--mk-play-soft); border-color: transparent; box-shadow: none; }
+.is-play .mk-card-season .mk-icon-box { background: var(--mk-play); color: var(--mk-ink); }
+a.mk-card-season:hover { background: #d3f0ed; border-color: transparent; }
+.mk-card-season p { color: #35605c; }
+@media (max-width: 640px) { .mk-cards-2 { grid-template-columns: minmax(0, 1fr); } }
+.mk-night { position: relative; display: grid; place-items: center; padding: clamp(16px, 3vw, 40px) 16px 70px; background: #0f1115 radial-gradient(circle at 14% 18%, #fff 0 1.2px, transparent 1.8px), #0f1115; background-image: radial-gradient(circle at 12% 16%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 84% 12%, #fff 0 1.6px, transparent 2.2px), radial-gradient(circle at 91% 46%, #fff 0 1.1px, transparent 1.8px), radial-gradient(circle at 7% 58%, #fff 0 1.4px, transparent 2px), radial-gradient(circle at 73% 30%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 24% 38%, #fff 0 1px, transparent 1.6px); }
+.mk-house { position: relative; z-index: 1; width: min(100%, 58vh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px); padding: clamp(14px, 2.4vw, 28px); background: #2a2e35; border-radius: 10px 10px 0 0; }
+.mk-house button { min-width: 0; min-height: 0; border: 0; border-radius: 6px; background: #14171c; cursor: pointer; transition: background 160ms ease; }
+.mk-house button.is-lit { background: #ffb083; }
+.mk-house button:hover { filter: brightness(1.25); }
+.mk-house button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.mk-house button.is-hint { outline: 4px solid var(--mk-play); outline-offset: 2px; }
+.mk-rhine { position: absolute; inset: auto 0 0; width: 100%; height: 70px; fill: #24505a; }
+.mk-night .mk-over { z-index: 2; }
+
+/* Guides */
+.mk-article { max-width: 780px; gap: 38px; padding: 8px 4px 24px; font-size: 16px; line-height: 1.65; }
+.mk-article h1 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 860; letter-spacing: -0.04em; line-height: 1.08; text-wrap: balance; margin-bottom: 12px; }
+.mk-article h2 { font-size: 22px; font-weight: 820; letter-spacing: -0.025em; line-height: 1.25; margin-bottom: 12px; }
+.mk-article h3 { font-size: 16.5px; font-weight: 780; }
+.mk-article .mk-lead { margin: 16px 0 20px; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.mk-article section > p + p, .mk-article :is(ol, ul) + p, .mk-article p + .mk-pre { margin-top: 12px; }
+.mk-article section :is(ol, ul) { display: grid; gap: 9px; padding-left: 22px; }
+.mk-article section ol { list-style: decimal; } .mk-article section ul { list-style: disc; }
+.mk-article li { overflow-wrap: anywhere; } .mk-article li::marker { color: var(--mk-accent-text); font-weight: 760; }
+.mk-qa + .mk-qa { margin-top: 18px; }
+.mk-sources { font-size: 14px; }
+.mk-doc { border-top: 1px solid var(--mk-line); padding: 4px 0; font-size: 14.5px; } .mk-doc summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; } .mk-doc p { margin-bottom: 10px; } .mk-doc ul { margin-bottom: 16px; }
+.mk-doc code { font: 14px var(--mk-code); }
+.mk-next a.is-plain { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; line-height: 1.35; }
+.mk-guides .mk-card { min-height: 170px; } .mk-guides .mk-card :is(h2, h3) { margin-top: 0; font-size: 17px; line-height: 1.3; font-weight: 820; letter-spacing: -0.02em; }
+.mk-article + .mk-guides { margin-top: 12px; }
+.mk-more { margin-top: 14px; font-size: 14px; }

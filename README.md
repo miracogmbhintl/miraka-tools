@@ -51,7 +51,19 @@ Agenten können die Tools nutzen und die Spiele spielen. Erklärt wird das auf `
 - `/llms.txt`: Beschreibung für Agenten, entsteht aus der Liste in `src/server/agent-tools.ts`. Ein neues Tool wird nur dort eingetragen.
 - WebMCP: `src/lib/web-agent.ts` meldet die Tools bei Agenten im Browser an, sobald der Browser `document.modelContext` kennt.
 - Spiele: `src/lib/agent-games.ts`. Es wird nichts gespeichert, der Spielstand steht als kurzer Text in jeder Antwort. Weil er sich fälschen lässt, gibt es für Agenten keinen Bonus.
-- Grenzen pro Minute und Adresse: 30 Website-Checks, 240 andere Aufrufe. Der Website-Check für Agenten läuft ohne OpenAI und kostet nichts.
+- Grenzen pro Minute und Adresse: 30 Checks einer Seite, 8 Checks einer ganzen Website, 240 andere Aufrufe. Der Website-Check für Agenten läuft ohne OpenAI und kostet nichts.
+
+## Website-Check
+
+- Eine Seite: `src/server/audit.ts`. Ganze Website: `src/server/check-whole-site.ts`, bis zu acht Seiten und 16 weitere Links, ohne KI. Mehr geht auf Cloudflare Pages nicht ohne Weiteres, weil die Zahl der Abrufe pro Anfrage begrenzt ist.
+- Noten: `scoresOf` in `src/lib/audit-types.ts`. Bestanden zählt 100, Verbessern 50, Beheben 0.
+- Der Bericht für Menschen ist `/de/analysis?url=…&site=1`. Der Link prüft beim Öffnen neu, es wird nichts gespeichert.
+
+## Ratgeber und Festtagsspiele
+
+- Ratgeber: `src/lib/articles.ts`. Ein neuer Eintrag erscheint automatisch in Übersicht, Sitemap und llms.txt. Bei Änderungen `updated` anpassen.
+- Festtagsspiele: Regeln in `src/lib/holiday.ts`. Vom 25. November bis 10. Januar stehen sie auf der Startseite in einem eigenen Bereich, sonst bei «Kurze Pause».
+- Einträge in KI-Verzeichnissen: Texte und Checklisten in `docs/eintraege/`.
 
 ## Inhalte neben den Tools
 
@@ -70,6 +82,8 @@ Wer ihn findet, wählt zwischen 10% Rabatt und einem kostenlosen Gespräch. Der 
 | Tic Tac Toe | drei Siege gegen «Einfach» oder ein Unentschieden gegen «Unschlagbar» |
 | Snake | der zehnte Bissen ist ein türkises Paket |
 | Ampersand Run | ab Mittwoch schwebt ein türkiser Umschlag vorbei, mit einem Sprung erreichbar |
+| Päcklifang | ab Woche 3 fällt ein türkises Päckli |
+| Mitternacht am Rhein | Haus 5 oder ein späteres beleuchten |
 | Stadtkurier | ab Tour 3 liegt ein türkises Paket auf der Strasse, oder alle fünf Touren geschafft |
 
 - **Rabattcode:** `POST /api/bonus` schickt ihn per E-Mail an die Person und an `CONTACT_TO`. Pro E-Mail-Adresse gibt es immer denselben Code. Er wird mit `RESEND_API_KEY` berechnet: Wird der Schlüssel ersetzt, ändern sich die Codes, deshalb gilt die E-Mail an Miraka als Beleg. Eingelöste Codes werden nicht automatisch gesperrt.

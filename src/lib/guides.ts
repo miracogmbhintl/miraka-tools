@@ -160,6 +160,24 @@ export const guides: Record<string, Guide> = {
     quiz: { q: ['What does the H in HTML stand for?', 'Wofür steht das H in HTML?'], options: [same('Home'), same('High'), same('Hyper')], right: 2, why: ['HyperText Markup Language. Hypertext is text with links that lead to other texts.', 'HyperText Markup Language. Hypertext ist Text mit Links, die zu anderen Texten führen.'] },
     next: ['/color-picker', '/image-compressor', '/analysis'],
   },
+  '/gifts': {
+    tips: [
+      [['Parcel first', 'Zuerst das Päckli'], ['There is never an icicle in the column of a parcel. Go there and you are safe.', 'In der Spalte eines Päcklis hängt nie ein Eiszapfen. Wer dorthin fährt, ist sicher.']],
+      [['Short ways', 'Kurze Wege'], ['The next parcel falls at most two columns away. You do not have to cross the whole field.', 'Das nächste Päckli fällt höchstens zwei Spalten weiter. Sie müssen nie das ganze Feld überqueren.']],
+      [['Look up in week 3', 'Ab Woche 3 nach oben schauen'], ['One parcel has a different color. It is worth catching.', 'Ein Päckli hat eine andere Farbe. Es lohnt sich, es zu fangen.']],
+    ],
+    quiz: { q: ['Who brings the presents in many Swiss families?', 'Wer bringt in vielen Schweizer Familien die Geschenke?'], options: [['The Christ Child', 'Das Christkind'], ['The Easter Bunny', 'Der Osterhase'], ['Frau Fasnacht', 'Die Frau Fasnacht']], right: 0, why: ['In German-speaking Switzerland it is the Christkind on 24 December. The Samichlaus already comes on 6 December.', 'In der Deutschschweiz kommt am 24. Dezember das Christkind. Der Samichlaus war schon am 6. Dezember da.'] },
+    next: ['/midnight', '/run', '/courier'],
+  },
+  '/midnight': {
+    tips: [
+      [['Work from top to bottom', 'Von oben nach unten'], ['A dark window is fixed by the one directly below it. Go row by row.', 'Ein dunkles Fenster schalten Sie mit dem direkt darunter ein. Gehen Sie Reihe für Reihe vor.']],
+      [['Twice is nothing', 'Zweimal ist keinmal'], ['Tapping the same window twice changes nothing. The order does not matter either.', 'Wer ein Fenster zweimal antippt, ändert nichts. Auch die Reihenfolge spielt keine Rolle.']],
+      [['Use the hint', 'Tipp nutzen'], ['It shows a window from the shortest solution.', 'Er zeigt ein Fenster aus der kürzesten Lösung.']],
+    ],
+    quiz: { q: ['Which country celebrates the new year before Switzerland?', 'Welches Land feiert Neujahr vor der Schweiz?'], options: [['Portugal', 'Portugal'], ['Brazil', 'Brasilien'], ['Japan', 'Japan']], right: 2, why: ['Japan is eight hours ahead in winter. When it strikes midnight there, it is 4 pm in Basel.', 'Japan ist im Winter acht Stunden voraus. Wenn es dort Mitternacht schlägt, ist es in Basel 16 Uhr.'] },
+    next: ['/gifts', '/tictactoe', '/snake'],
+  },
   '/tictactoe': {
     tips: [
       [['Take the corner', 'Ecke nehmen'], ['An opening in the corner gives your opponent the most chances to make a mistake.', 'Ein Start in der Ecke gibt dem Gegner am meisten Gelegenheit für Fehler.']],
@@ -206,5 +224,7 @@ export const quizOfTheDay = (now = new Date()) => { const all = Object.keys(guid
 export const goals: Record<string, { key: string; steps: [number, Text][] }> = {
   '/snake': { key: 'snake-best', steps: [[50, ['50 points', '50 Punkte']], [100, ['100 points', '100 Punkte']], [200, ['200 points', '200 Punkte']]] },
   '/run': { key: 'run-best', steps: [[400, ['Reach Tuesday', 'Dienstag erreichen']], [800, ['Reach Wednesday', 'Mittwoch erreichen']], [1600, ['Reach Friday', 'Freitag erreichen']]] },
+  '/gifts': { key: 'gifts-best', steps: [[80, ['Finish week 1', 'Woche 1 schaffen']], [300, ['Finish week 2', 'Woche 2 schaffen']], [1400, ['1400 points', '1400 Punkte']]] },
+  '/midnight': { key: 'midnight-level', steps: [[2, ['Light house 1', 'Haus 1 beleuchten']], [5, ['Light house 4', 'Haus 4 beleuchten']], [8, ['Reach house 8', 'Haus 8 erreichen']]] },
   '/courier': { key: 'courier-tour', steps: [[2, ['Unlock tour 2', 'Tour 2 freischalten']], [3, ['Unlock tour 3', 'Tour 3 freischalten']], [5, ['Unlock tour 5', 'Tour 5 freischalten']]] },
 };

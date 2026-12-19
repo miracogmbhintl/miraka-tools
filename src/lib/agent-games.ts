@@ -1,11 +1,12 @@
 /**
- * The four games for AI agents, played in turns. They use the same rules as the games on the website.
+ * The games for AI agents, played in turns. They use the same rules as the games on the website.
  * There is no storage: every answer contains the state as a short text, and the agent sends it back with its next move.
  */
 import { CAR_W, DAYS, jump, LANES, newDrive, newRun, OBSTACLES, releaseJump, RUNNER, runSpeed, stepDrive, stepRun, tourGoal, TOURS, VAN, type Drive, type ObstacleKind, type Run } from './arcade';
+import { COLS, LEVELS, moveTo, newCatch, newHouse, stepCatch, toggle, weekGoal, WEEKS, type Catch } from './holiday';
 import { bestMove, newSnake, SIZE, snakeReducer, winningLine, type Board, type Dir, type Snake } from './games';
 
-export const AGENT_GAMES = ['tic_tac_toe', 'snake', 'ampersand_run', 'city_courier'] as const;
+export const AGENT_GAMES = ['tic_tac_toe', 'snake', 'ampersand_run', 'city_courier', 'gift_catch', 'midnight_windows'] as const;
 export type AgentGame = (typeof AGENT_GAMES)[number];
 /** An error the agent can fix itself. */
 export class MoveError extends Error {}
@@ -146,10 +147,73 @@ function show(d: Drive, rows: { lane: number; x: number; car: boolean }[][], new
   return finish(pack, `${news ? `${news} ` : ''}Tour ${d.tour + 1} of ${TOURS}: ${d.parcels} of ${tourGoal(d.tour)} parcels, ${d.lives} lives. The coming rows from left to right:\n\n${road}\n\nSend the lane for each coming row, for example "2, 3".`);
 }
 
+/* ---------- Gift Catch: choose the column for the next parcels ---------- */
+function gifts(state: string, move: string): Turn {
+  let g: Catch = { ...newCatch(0, 'running'), found: true };
+  if (state) {
+    const m = /^G([0-3])\.([0-6])\.([1-3])\.(\d{1,2})\.(\d{1,5})\.([0-6])!(-?[\d.]{1,8})!((?:[0-6]:-?[\d.]{1,6}:[gi]_?){0,24})$/.exec(state) ?? bad();
+    g = { ...g, week: Number(m[1]), col: Number(m[2]), pos: Number(m[2]), lives: Number(m[3]), gifts: num(m[4], 0, weekGoal(Number(m[1])) - 1), score: Number(m[5]), last: Number(m[6]), gap: num(m[7], -20, 100) };
+    g.items = list(m[8].replace(/_$/, '')).map((x) => { const [c, y, k] = x.split(':'); return { col: Number(c), y: num(y, -40, 320), kind: k === 'g' ? 'gift' as const : 'ice' as const }; });
+  }
+  /** Items that started together form one row. Rows that have passed the sledge are left out. */
+  const rows = () => {
+    const out: Catch['items'][] = [];
+    for (const i of g.items.filter((x) => x.y < 264).sort((a, b) => b.y - a.y)) { const l = out.at(-1); if (l && l[0].y - i.y < 30) l.push(i); else out.push([i]); }
+    return out;
+  };
+  const ahead = () => { for (let i = 0; g.state === 'running' && (rows().length < 2 || rows()[0][0].y < 60) && i < 3000; i++) stepCatch(g, DT); };
+  const cols = move.split(/[\s,]+/).filter(Boolean);
+  if (cols.length > 2 || cols.some((c) => !/^[1-7]$/.test(c))) throw new MoveError('Send one or two columns from 1 (left) to 7 (right), one for each coming row. Example: 3, 5.');
+  const before = { lives: g.lives, gifts: g.gifts };
+  ahead();
+  for (const c of cols) {
+    if (g.state !== 'running') break;
+    moveTo(g, Number(c) - 1);
+    const row = rows()[0], end = 265 - Math.min(...row.map((i) => i.y));
+    for (let fallen = 0, speed = 92 + g.week * 26; g.state === 'running' && fallen < end; fallen += speed * DT) stepCatch(g, DT);
+    g.safe = 0; ahead();
+  }
+  let news = [g.gifts > before.gifts && `Caught ${g.gifts - before.gifts}.`, g.lives < before.lives && `Hit by an icicle ${before.lives - g.lives} time(s).`].filter(Boolean).join(' ');
+  if (g.state === 'won') return ended(`All four weeks of Advent done, score ${g.score}. Merry Christmas to you and your human!`);
+  if (g.state === 'over') return ended(`The sledge needs a break. Final score ${g.score}, week ${g.week + 1} of ${WEEKS}.`);
+  if (g.state === 'cleared') { news = `Week ${g.week + 1} done! The next one is faster.`; g = { ...newCatch(g.week + 1, 'running', g.score), found: true }; ahead(); }
+  const draw = rows().slice(0, 3).map((r, n) => `${n === 0 ? 'next  ' : 'then  '}${Array.from({ length: COLS }, (_, c) => { const i = r.find((x) => x.col === c); return i ? (i.kind === 'ice' ? '!' : 'P') : '.'; }).join(' ')}`).join('\n');
+  return finish(`G${g.week}.${g.col}.${g.lives}.${g.gifts}.${g.score}.${g.last}!${g.gap.toFixed(1)}!${g.items.map((i) => `${i.col}:${i.y.toFixed(1)}:${i.kind === 'ice' ? 'i' : 'g'}`).join('_')}`,
+    `${news ? `${news} ` : ''}Advent week ${g.week + 1} of ${WEEKS}: ${g.gifts} of ${weekGoal(g.week)} parcels, ${g.lives} lives, score ${g.score}. Your sledge is in column ${g.col + 1}. P is a parcel, ! an icicle.\n\n      1 2 3 4 5 6 7\n${draw}\n\nSend the column for the next rows, for example "3, 5".`);
+}
+
+/* ---------- Midnight on the Rhine: light all windows ---------- */
+function windows(state: string, move: string, level: number): Turn {
+  let { level: n, moves, lit, par } = newHouse(Math.max(0, Math.min(LEVELS.length - 1, level - 1)));
+  if (state) {
+    const m = /^M([0-7])\.(\d{1,3})\.([01]{9,25})$/.exec(state) ?? bad();
+    n = Number(m[1]); moves = Number(m[2]); par = n + 2; lit = [...m[3]].map((c) => c === '1');
+    if (lit.length !== LEVELS[n] ** 2) bad();
+  }
+  const size = LEVELS[n], names = move.toUpperCase().split(/[\s,]+/).filter(Boolean);
+  if (names.length > 30) throw new MoveError('Send at most 30 windows at once.');
+  for (const w of names) {
+    const c = w.charCodeAt(0) - 65, r = Number(w.slice(1)) - 1;
+    if (!/^[A-E][1-5]$/.test(w) || c >= size || r >= size) throw new MoveError(`"${w}" is not a window. Use a column letter A to ${String.fromCharCode(64 + size)} and a row 1 to ${size}, for example B2.`);
+    lit = toggle(lit, size, r * size + c); moves++;
+    if (lit.every(Boolean)) break;
+  }
+  const draw = () => `   ${Array.from({ length: LEVELS[n] }, (_, c) => String.fromCharCode(65 + c)).join(' ')}\n${Array.from({ length: LEVELS[n] }, (_, r) => `${r + 1}  ${lit.slice(r * LEVELS[n], (r + 1) * LEVELS[n]).map((x) => (x ? '*' : '.')).join(' ')}`).join('\n')}`;
+  let news = '';
+  if (lit.every(Boolean)) {
+    if (n === LEVELS.length - 1) return ended(`House ${n + 1} is lit after ${moves} moves (possible in ${par}). All eight houses shine. Happy new year to you and your human!`);
+    news = `House ${n + 1} is lit after ${moves} moves (possible in ${par}). `;
+    ({ level: n, moves, lit, par } = newHouse(n + 1));
+  }
+  return finish(`M${n}.${moves}.${lit.map(Number).join('')}`, `${news}House ${n + 1} of ${LEVELS.length}, ${moves} moves so far, possible in ${par}. * is lit, . is dark. Choosing a window switches it and the windows directly above, below, left and right of it.\n\n${draw()}\n\nSend one or more windows, for example "B2 C3".`);
+}
+
 export function playGame(game: AgentGame, { state = '', move = '', level = '', tour = 1 }: { state?: string; move?: string; level?: string; tour?: number } = {}): Turn {
   const s = state.trim(), m = move.trim();
   if (game === 'tic_tac_toe') return ticTacToe(s, m, level);
   if (game === 'snake') return snake(s, m);
   if (game === 'ampersand_run') return run(s, m);
+  if (game === 'gift_catch') return gifts(s, m);
+  if (game === 'midnight_windows') return windows(s, m, tour);
   return courier(s, m, tour);
 }

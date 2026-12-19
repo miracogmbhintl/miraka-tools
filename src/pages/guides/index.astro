@@ -1,0 +1,18 @@
+---
+import { ChevronRight } from 'lucide-react';
+import Main from '../../layouts/main.astro';
+import { articles } from '../../lib/articles';
+import { say } from '../../lib/guides';
+import { langOf, localHref, translator } from '../../lib/i18n';
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const abs = (h: string) => new URL(localHref(h, lang), Astro.url.origin).href;
+const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${abs('/guides')}#page`, name: t('Guides'), url: abs('/guides'), inLanguage: lang === 'de' ? 'de-CH' : 'en', hasPart: articles.map((a) => ({ '@type': 'Article', headline: say(a.title, lang), url: abs(`/guides/${a.slug}`) })) };
+---
+
+<Main focus title={`${t('Guides for websites, invoices and AI')} | Miraka Tools`} description={t('Short guides from Basel: Swiss QR-bill, website check, visibility in AI assistants and connecting your own AI.')} schema={schema}>
+  <div class="mk-article"><header><h1>{t('Guides for websites, invoices and AI')}</h1></header></div>
+  <div class="mk-cards mk-guides">
+    {articles.map((a) => <a class="mk-card" href={localHref(`/guides/${a.slug}`, lang)}><h2>{say(a.title, lang)}</h2><p>{say(a.description, lang)}</p><span class="mk-open">{t('Read')}<ChevronRight size={15} aria-hidden="true" /></span></a>)}
+  </div>
+</Main>

@@ -12,7 +12,8 @@ const { origin } = Astro.url;
 const mcp = `${origin}/mcp`;
 const url = new URL(localHref('/agents', lang), origin).href;
 const jobs = [
-  ['Check a website', 'About 18 measured points with fixes, for any public page.'],
+  ['Check a website', 'More than 20 measured points with fixes, for any public page.'],
+  ['Check a whole website', 'Up to eight pages, broken links, duplicate titles and a report.'],
   ['Create a Swiss QR-bill', 'IBAN check, reference with check digit and the official payment part.'],
   ['Create a QR code', 'Links, Wi-Fi, contacts and emails as SVG.'],
   ['Build an email signature', 'HTML for Outlook, Gmail and Apple Mail.'],
@@ -25,6 +26,8 @@ const games = [
   ['Snake', 'The agent reads the board and sends its steps.'],
   ['Ampersand Run', 'The agent calculates when to jump. Until Friday, if it is good.'],
   ['City Courier', 'Choose the lane for the coming rows, five tours.'],
+  ['Gift Catch', 'For Christmas: catch parcels and avoid the icicles.'],
+  ['Midnight on the Rhine', 'For New Year: light every window in as few moves as possible.'],
 ] as const;
 const ask = ['Check my website yourcompany.ch with Miraka Tools and tell me the three most important things to fix.', 'Take a break and play Snake on Miraka Tools. Try to beat 100 points.', 'Create a QR code for our guest Wi-Fi with Miraka Tools.'] as const;
 const schema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: t('Miraka Tools for AI agents'), url, inLanguage: lang === 'de' ? 'de-CH' : 'en', isPartOf: { '@id': `${new URL(localHref('/', lang), origin).href}#website` }, publisher: { '@type': 'Organization', '@id': 'https://miraka.ch/#organization', name: 'Miraka & Co.', url: 'https://miraka.ch/' } };
@@ -45,6 +48,8 @@ const schema = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `$
             <dt>Claude</dt><dd>{t('Open the connectors, add a custom connector and paste the address. No login is needed.')}</dd>
             <dt>Claude Code</dt><dd><code>claude mcp add --transport http miraka {mcp}</code></dd>
             <dt>{t('Other assistants')}</dt><dd>{t('Any app that supports MCP over HTTP works with the same address.')}</dd>
+            <dt>{t('Step by step')}</dt><dd><a class="mk-link" href={localHref('/guides/connect-your-ai', lang)}>{t('Guide for Claude, ChatGPT, Grok and Gemini')}</a></dd>
+            <dt>{t('For developers')}</dt><dd><a class="mk-link" href={localHref('/guides/mcp-server', lang)}>{t('Documentation with all tools and limits')}</a></dd>
             <dt>{t('Without a connection')}</dt><dd>{t('Give your AI this page to read:')} <a class="mk-link" href="/llms.txt">{origin}/llms.txt</a></dd>
           </dl>
         </section>

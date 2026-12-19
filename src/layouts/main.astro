@@ -8,8 +8,8 @@ import { langOf, localHref, translator } from '../lib/i18n';
 import Footer from '../components/site/Footer.astro';
 import Header from '../components/site/Header.astro';
 
-interface Props { title: string; description: string; noindex?: boolean; schema?: object; /** Tool pages: no header and footer, only the arrow at the left edge leads back. */ focus?: boolean }
-const { title, description, noindex, schema, focus } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; schema?: object; /** Tool pages: no header and footer, only the arrow at the left edge leads back. */ focus?: boolean; /** Where the arrow leads. Default: the overview. */ back?: string }
+const { title, description, noindex, schema, focus, back } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const lang = langOf(path);
 const t = translator(lang);
@@ -50,7 +50,7 @@ const other = lang === 'de' ? 'en' : 'de';
   </head>
   <body>
     {focus ? (
-      <a class="mk-back" href={`${baseUrl}${localHref('/', lang)}`} aria-label={t('Back to all tools')}>
+      <a class="mk-back" href={`${baseUrl}${back ?? localHref('/', lang)}`} aria-label={t(back ? 'Back' : 'Back to all tools')}>
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
       </a>
     ) : <Header lang={lang} path={base} switcher={!noindex} />}

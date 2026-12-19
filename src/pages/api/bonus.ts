@@ -6,7 +6,7 @@ import { UserError } from '../../server/fetch-page';
 import { guard, json } from '../../server/guard';
 import { EMAIL, line, mailReady, office, sendMail } from '../../server/mail';
 
-const GAMES = ['Tic Tac Toe', 'Snake', 'Ampersand Run', 'City Courier'];
+const GAMES = ['Tic Tac Toe', 'Snake', 'Ampersand Run', 'City Courier', 'Gift Catch', 'Midnight on the Rhine'];
 
 /** Sends the discount code from the hidden bonus. The code only goes out by email, so the address has to be real. */
 export const POST: APIRoute = async ({ request, locals, url }) => {

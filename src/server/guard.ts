@@ -23,14 +23,16 @@ export async function countRequest(key: string, max = 10, now = Date.now()): Pro
 }
 
 /** Only this site's own pages may call the API, and only a few times per minute. */
-export async function guard(request: Request, here: URL, locals: App.Locals, bucket: string, message: string) {
+export async function guard(request: Request, here: URL, locals: App.Locals, bucket: string, message: string, max = 10) {
   if (request.headers.get('origin') !== here.origin) throw new UserError('Requests from other websites are not allowed.', 403);
   const env = (locals.runtime?.env ?? {}) as unknown as { ANALYZE_LIMITER?: RateLimiter };
   const key = `${bucket}:${request.headers.get('cf-connecting-ip') ?? 'unknown'}`;
-  const ok = env.ANALYZE_LIMITER ? (await env.ANALYZE_LIMITER.limit({ key })).success : await countRequest(key);
+  const ok = env.ANALYZE_LIMITER ? (await env.ANALYZE_LIMITER.limit({ key })).success : await countRequest(key, max);
   if (!ok) throw new UserError(message, 429);
 }
 
 /** Agents often share one address (the servers of their provider), so they get more room than a single visitor. */
 export const agentLimit = (request: Request) => (tool: string) =>
-  countRequest(`${tool === 'check_website' ? 'agent-check' : 'agent'}:${request.headers.get('cf-connecting-ip') ?? 'unknown'}`, tool === 'check_website' ? 30 : 240);
+  countRequest(`${LIMITS[tool] ? `agent-${tool}` : 'agent'}:${request.headers.get('cf-connecting-ip') ?? 'unknown'}`, LIMITS[tool] ?? 240);
+// Tools that visit other websites get less.
+const LIMITS: Record<string, number> = { check_website: 30, check_whole_website: 8 };

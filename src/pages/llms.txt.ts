@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
+import { articles } from '../lib/articles';
 import { tools } from '../lib/tools';
 import { agentTools } from '../server/agent-tools';
 
 /** Short description of this website for AI agents. */
 export const GET: APIRoute = ({ url: { origin } }) => new Response(`# Miraka Tools
 
-> Free tools for websites, design and office work, and four small games, by Miraka & Co. in Basel, Switzerland. No account needed. English at ${origin}/, German at ${origin}/de.
+> Free tools for websites, design and office work, and six small games, by Miraka & Co. in Basel, Switzerland. No account needed. English at ${origin}/, German at ${origin}/de.
 
 ## For AI agents
 
@@ -21,6 +22,10 @@ ${agentTools.map((x) => `### ${x.name}${x.personal ? ' (MCP only, because it can
 ## Pages for people
 
 ${tools.map((x) => `- [${x.name}](${origin}${x.href}): ${x.summary}`).join('\n')}
+
+## Guides
+
+${articles.map((a) => `- [${a.title[0]}](${origin}/guides/${a.slug}): ${a.description[0]}`).join('\n')}
 
 ## Contact
 

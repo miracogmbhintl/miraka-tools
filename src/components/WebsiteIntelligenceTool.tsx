@@ -5,8 +5,9 @@ import { queryParam, store, toWebUrl } from '../lib/browser';
 import { celebrate } from '../lib/celebrate';
 import { openRequest, results } from '../lib/results';
 import { buildReport, reportSections } from '../lib/report';
-import type { AnalyzeResponse, Finding, Status } from '../lib/audit-types';
-import { CopyButton, Panel, Stage } from './kit';
+import { scoresOf, type AnalyzeResponse, type Finding, type SiteReport as SiteData, type Status } from '../lib/audit-types';
+import { ScoreBars, SiteReport, siteSections } from './SiteReport';
+import { CopyButton, Panel, Segmented, Stage } from './kit';
 import { lang, localHref, t } from '../lib/i18n';
 
 const GROUPS: Finding['group'][] = ['Search', 'Sharing', 'Visitors', 'Technical'];
@@ -22,19 +23,23 @@ export default function WebsiteIntelligenceTool() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(() => (queryParam('url') || !results.get()['/analysis'] ? null : store.get<AnalyzeResponse | null>('last-check', null)));
+  const [whole, setWhole] = useState(() => queryParam('site') === '1');
+  const [site, setSite] = useState<SiteData | null>(null);
   const run = useRef(0);
 
-  const check = async (input: string) => {
+  const check = async (input: string, all = whole) => {
     const target = toWebUrl(input);
     if (!target) { setError(t('Enter a web address, for example miraka.ch')); return; }
     const id = ++run.current;
-    setBusy(true); setError(null); setResult(null);
+    setBusy(true); setError(null); setResult(null); setSite(null);
     try {
-      const res = await fetch(`${baseUrl}/api/analyze-website`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target.href, lang }) });
+      const res = await fetch(`${baseUrl}/api/${all ? 'check-site' : 'analyze-website'}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target.href, lang }) });
       const data = (await res.json().catch(() => null)) as (AnalyzeResponse & { error?: string }) | null;
+      const name = t('Website Intelligence');
       if (id !== run.current) return;
       if (!res.ok || !data) setError(data?.error ?? t('The check failed. Try again in a moment.'));
-      else { setResult(data); store.set('last-check', data); results.save('/analysis', { tool: t('Website Intelligence'), subject: data.page.url, sections: reportSections(data) }); }
+      else if (all) { const d = data as unknown as SiteData; setSite(d); results.save('/analysis', { tool: name, subject: d.site, sections: siteSections(d) }); }
+      else { setResult(data); store.set('last-check', data); results.save('/analysis', { tool: name, subject: data.page.url, sections: reportSections(data) }); }
     } catch {
       if (id === run.current) setError(t('No connection to the server. Check your internet connection and try again.'));
     }
@@ -65,11 +70,13 @@ export default function WebsiteIntelligenceTool() {
         <input id="site-url" className="mk-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('yourcompany.ch')} inputMode="url" autoCapitalize="none" autoComplete="url" aria-invalid={!!error} />
         <button className="mk-btn mk-btn-go" type="submit" disabled={busy}>{busy && <span className="mk-busy" aria-hidden />}{busy ? t('Checking') : t('Check website')}</button>
       </form>
+      <div className="mk-scope"><Segmented label={t('What should be checked?')} value={whole ? 'site' : 'page'} onChange={(v) => setWhole(v === 'site')} options={[{ value: 'page', label: t('One page, with AI assessment') }, { value: 'site', label: t('Whole website') }]} /></div>
       <div aria-live="polite" style={{ marginTop: 10 }}>
         {error && <p className="mk-error">{error}</p>}
-        {busy && <p className="mk-hint">{t('Reading the page and running the checks. With the written assessment this can take up to a minute.')}</p>}
+        {busy && <p className="mk-hint">{whole ? t('Opening up to eight pages and testing the links. This can take half a minute.') : t('Reading the page and running the checks. With the written assessment this can take up to a minute.')}</p>}
       </div>
-      {!result && !busy && <Sample />}
+      {!result && !site && !busy && <Sample />}
+      {site && <SiteReport data={site} />}
       {result && <Report data={result} onPrint={openReport} />}
     </>
   );
@@ -99,8 +106,8 @@ function Sample() {
   return (
     <Stage className="mk-verdict mk-sample">
       <p className="mk-hint">{t('Example: this is what your result will look like')}</p>
-      <div className="mk-verdict-top"><ScoreRing passed={14} max={18} /><div><h2>{t('yourcompany.ch')}</h2><p style={{ fontSize: 16, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: 14, max: 18 })} {t('Start with: {name}.', { name: t('Image when shared') })}</p></div></div>
-      <div className="mk-tally" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} className={i < 14 ? 'pass' : i < 17 ? 'warn' : 'fail'} />)}</div>
+      <div className="mk-verdict-top"><ScoreRing passed={17} max={22} /><div><h2>{t('yourcompany.ch')}</h2><p style={{ fontSize: 16, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: 17, max: 22 })} {t('Start with: {name}.', { name: t('Image when shared') })}</p></div></div>
+      <div className="mk-tally" aria-hidden>{Array.from({ length: 22 }, (_, i) => <i key={i} className={i < 17 ? 'pass' : i < 21 ? 'warn' : 'fail'} />)}</div>
       <ul>{SAMPLE.map(([name, status]) => <li key={name}>{ICON[status]}<span>{t(name)}</span></li>)}</ul>
     </Stage>
   );
@@ -118,6 +125,7 @@ function Report({ data, onPrint }: { data: AnalyzeResponse; onPrint: () => void 
           <p className="mk-hint">{t('Checked on {date}. Saved in this browser.', { date: new Date(data.checkedAt).toLocaleString(lang === 'de' ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) })}</p>
           <p style={{ fontSize: 18, marginTop: 8 }}>{t('{n} of {max} checks passed.', { n: passed, max: findings.length })}{' '}{passed === findings.length ? t('Nothing to fix.') : t('Start with: {name}.', { name: sorted[0].label })}</p>
         </div></div>
+        <ScoreBars scores={scoresOf(findings)} />
         <div className="mk-tally" aria-hidden>{[...sorted].reverse().map((f) => <i key={f.id} className={f.status} />)}</div>
         <div className="mk-actions" style={{ justifyContent: 'flex-start' }}>
           <button type="button" className="mk-btn mk-btn-go" style={{ flex: '0 1 auto' }} onClick={openRequest}>{t('Create a free request')}</button>

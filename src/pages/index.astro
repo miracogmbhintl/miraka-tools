@@ -4,11 +4,15 @@ import Main from '../layouts/main.astro';
 import RequestForm from '../components/RequestForm';
 import CallCard from '../components/site/CallCard.astro';
 import Quiz from '../components/site/Quiz.astro';
-import { quizOfTheDay } from '../lib/guides';
+import { articles } from '../lib/articles';
+import { quizOfTheDay, say } from '../lib/guides';
 import { baseUrl } from '../lib/base-url';
 import { langOf, localHref, translator } from '../lib/i18n';
 import { toolIcon } from '../lib/tool-icons';
+import { isHoliday } from '../lib/holiday';
 import { groups, tools } from '../lib/tools';
+
+const holiday = isHoliday();
 
 const lang = langOf(Astro.url.pathname);
 const t = translator(lang);
@@ -28,8 +32,8 @@ const schema = {
 <Main title={`Miraka Tools | ${t('Free tools for websites, design and office')}`} description={t('Website check, Swiss QR-bill, AI prompts, QR codes, images and colors. Free, without an account.')} schema={schema}>
   <h1 class="mk-sr">Miraka Tools: {t('Free tools for websites, design and office')}</h1>
 
-  <div class="mk-discover" data-none={t('21 tools and games to discover')} data-some={t('{n} of 21 discovered')} data-all={t('All 21 discovered. Respect!')}>
-    <strong>{t('21 tools and games to discover')}</strong>
+  <div class="mk-discover" data-none={t('{max} tools and games to discover', { max: tools.length })} data-some={t('{n} of {max} discovered', { n: '{n}', max: tools.length })} data-all={t('All {max} discovered. Respect!', { max: tools.length })}>
+    <strong>{t('{max} tools and games to discover', { max: tools.length })}</strong>
     <span aria-hidden="true"><i></i></span>
   </div>
 
@@ -50,7 +54,7 @@ const schema = {
             </form>
           </div>
         )}
-        {tools.filter((x) => x.group === g && x !== hero).map((x) => {
+        {tools.filter((x) => x.group === g && x !== hero && !(holiday && x.season)).map((x) => {
           const Icon = toolIcon[x.href];
           return (
             <a class="mk-card" href={href(x.href)} data-tool={x.href}>
@@ -87,8 +91,33 @@ const schema = {
         <RequestForm client:only="react" tool="Home" href="/" />
       </section>
     )}
+    {i === 0 && holiday && (
+      <section class="mk-section is-play">
+        <h2>{t('Games for the holidays')}</h2>
+        <div class="mk-cards mk-cards-2">
+          {tools.filter((x) => x.season).map((x) => {
+            const Icon = toolIcon[x.href];
+            return (
+              <a class="mk-card mk-card-season" href={href(x.href)} data-tool={x.href}>
+                <span class="mk-icon-box" aria-hidden="true"><Icon size={19} /></span>
+                <h3>{t(x.name)}</h3>
+                <p>{t(x.summary)}</p>
+                <span class="mk-open">{t('Play')}<ChevronRight size={15} aria-hidden="true" /></span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
     </>
   ))}
+  <section class="mk-section">
+    <h2>{t('Guides')}</h2>
+    <div class="mk-cards mk-guides">
+      {articles.filter((a) => !a.docs).slice(0, 3).map((a) => <a class="mk-card" href={href(`/guides/${a.slug}`)}><h3>{say(a.title, lang)}</h3><p>{say(a.description, lang)}</p><span class="mk-open">{t('Read')}<ChevronRight size={15} aria-hidden="true" /></span></a>)}
+    </div>
+    <p class="mk-more"><a class="mk-link" href={href('/guides')}>{t('All guides')}</a></p>
+  </section>
 </Main>
 <script>
   import { showProgress } from '../lib/discover';

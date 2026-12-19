@@ -8,7 +8,7 @@ const STEP = 1 / 120;
 /** A game screen that is always 300 units high. Its width in units follows the available space. */
 export function ArcadeStage({ running, tick, draw, label, onPress, onRelease, children }: {
   running: boolean; tick: (dt: number, width: number) => void; draw: (ctx: CanvasRenderingContext2D, width: number) => void;
-  label: string; onPress: (yShare: number) => void; onRelease?: () => void; children?: ReactNode;
+  label: string; onPress: (yShare: number, xShare: number) => void; onRelease?: () => void; children?: ReactNode;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const fn = useRef({ tick, draw });
@@ -49,7 +49,7 @@ export function ArcadeStage({ running, tick, draw, label, onPress, onRelease, ch
       <div className="mk-arcade">
         <canvas
           ref={canvas} role="img" aria-label={label}
-          onPointerDown={(e) => { const b = e.currentTarget.getBoundingClientRect(); onPress((e.clientY - b.top) / b.height); }}
+          onPointerDown={(e) => { const b = e.currentTarget.getBoundingClientRect(); onPress((e.clientY - b.top) / b.height, (e.clientX - b.left) / b.width); }}
           onPointerUp={onRelease} onPointerCancel={onRelease} onPointerLeave={onRelease}
         />
         {children}

@@ -3,6 +3,7 @@
 import { Bot, Check, ChevronRight } from 'lucide-react';
 import { baseUrl } from '../../lib/base-url';
 import { langOf, localHref, translator } from '../../lib/i18n';
+import { articleFor, articles } from '../../lib/articles';
 import { goals, guides, say } from '../../lib/guides';
 import { toolIcon } from '../../lib/tool-icons';
 import { toolByHref } from '../../lib/tools';
@@ -12,6 +13,7 @@ interface Props { href: string; mode: 'game' | 'call' | 'task' }
 const { href, mode } = Astro.props;
 const lang = langOf(Astro.url.pathname);
 const t = translator(lang);
+const article = articles.find((a) => a.slug === articleFor[href]);
 const guide = guides[href], goal = goals[href], play = mode === 'game';
 ---
 
@@ -20,6 +22,7 @@ const guide = guides[href], goal = goals[href], play = mode === 'game';
   <div style={`--n:${guide.tips.length}`}>
     {guide.tips.map(([title, text]) => <article class="mk-panel"><h3>{say(title, lang)}</h3><p>{say(text, lang)}</p></article>)}
   </div>
+  {article && <p class="mk-more"><a class="mk-link" href={`${baseUrl}${localHref(`/guides/${article.slug}`, lang)}`}>{t('Guide:')} {say(article.title, lang)}</a></p>}
 </section>
 <aside class="mk-rail">
   {goal && (

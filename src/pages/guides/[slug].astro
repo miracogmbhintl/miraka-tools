@@ -1,0 +1,60 @@
+---
+import { ChevronRight } from 'lucide-react';
+import Main from '../../layouts/main.astro';
+import RequestForm from '../../components/RequestForm';
+import CallCard from '../../components/site/CallCard.astro';
+import { articles } from '../../lib/articles';
+import { say } from '../../lib/guides';
+import { langOf, localHref, translator } from '../../lib/i18n';
+import { agentTools } from '../../server/agent-tools';
+
+const lang = langOf(Astro.url.pathname);
+const t = translator(lang);
+const a = articles.find((x) => x.slug === Astro.params.slug);
+if (!a) return Astro.redirect(localHref('/guides', lang), 302);
+const { origin } = Astro.url;
+const url = new URL(localHref(`/guides/${a.slug}`, lang), origin).href;
+const org = { '@type': 'Organization', '@id': 'https://miraka.ch/#organization', name: 'Miraka & Co.', legalName: 'Miraka & Co. GmbH', url: 'https://miraka.ch/' };
+const schema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': a.docs ? 'TechArticle' : 'Article', '@id': `${url}#article`, headline: say(a.title, lang), description: say(a.description, lang), url, mainEntityOfPage: url, inLanguage: lang === 'de' ? 'de-CH' : 'en', datePublished: a.updated, dateModified: a.updated, image: `${origin}/og.png`, author: { '@id': org['@id'] }, publisher: { '@id': org['@id'] }, ...(a.sources.length && { citation: a.sources.map(([, u]) => u) }) },
+  { '@type': 'BreadcrumbList', itemListElement: [['Miraka Tools', '/'], [t('Guides'), '/guides'], [say(a.title, lang), `/guides/${a.slug}`]].map(([name, h], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(localHref(h, lang), origin).href })) },
+  org,
+] };
+const date = new Date(a.updated).toLocaleDateString(lang === 'de' ? 'de-CH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Main focus back={localHref('/guides', lang)} title={`${say(a.title, lang)} | Miraka Tools`} description={say(a.description, lang)} schema={schema}>
+  <div class="mk-layout">
+    <article class="mk-main mk-article">
+      <header><h1>{say(a.title, lang)}</h1><p class="mk-hint">{t('Miraka & Co., Basel. Updated on {date}.', { date })}</p><p class="mk-lead">{say(a.lead, lang)}</p>
+        {a.tool && <a class="mk-btn mk-btn-go" href={localHref(a.tool.href, lang)}>{say(a.tool.label, lang)}</a>}</header>
+      {a.sections.map((s) => (
+        <section>
+          <h2>{say(s.h, lang)}</h2>
+          {s.steps && <ol>{s.steps.map((x) => <li>{say(x, lang)}</li>)}</ol>}
+          {s.list && <ul>{s.list.map((x) => <li>{say(x, lang)}</li>)}</ul>}
+          {s.p?.map((x) => <p>{say(x, lang)}</p>)}
+          {s.code && <pre class="mk-pre" tabindex="0">{s.code}</pre>}
+        </section>
+      ))}
+      {a.docs && (
+        <section>
+          <h2>{t('All tools')}</h2>
+          {lang === 'de' && <p>{t('The descriptions are in English because assistants read them.')}</p>}
+          {agentTools.map((x) => (
+            <details class="mk-doc"><summary><code>{x.name}</code></summary><p lang="en">{x.description}</p>
+              <ul lang="en">{Object.entries(x.props).map(([k, p]) => <li><code>{k}</code>{x.required?.includes(k) && ' (required)'}: {p.description}{p.enum && ` (${p.enum.join(', ')})`}</li>)}</ul></details>
+          ))}
+        </section>
+      )}
+      {a.faq.length > 0 && <section><h2>{t('Frequent questions')}</h2>{a.faq.map(([q, x]) => <div class="mk-qa"><h3>{say(q, lang)}</h3><p>{say(x, lang)}</p></div>)}</section>}
+      {a.sources.length > 0 && <section class="mk-sources"><h2>{t('Sources')}</h2><ul>{a.sources.map(([name, href]) => <li><a class="mk-link" href={href} target="_blank" rel="noopener">{name}</a></li>)}</ul></section>}
+      <RequestForm client:only="react" tool={a.title[0]} href={`/guides/${a.slug}`} />
+    </article>
+    <aside class="mk-rail">
+      <CallCard mode="call" />
+      <section class="mk-panel mk-next"><header class="mk-panel-head"><h2>{t('More guides')}</h2></header>
+        <ul>{articles.filter((x) => x !== a).map((x) => <li><a class="is-plain" href={localHref(`/guides/${x.slug}`, lang)}><strong>{say(x.title, lang)}</strong><ChevronRight size={16} aria-hidden="true" /></a></li>)}</ul></section>
+    </aside>
+  </div>
+</Main>

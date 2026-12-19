@@ -7,6 +7,8 @@ export interface ToolInfo {
   name: string;
   group: Group;
   summary: string;
+  /** Holiday game: stands in its own section while the season lasts. */
+  season?: boolean;
   /** A question the AI asks, shown on the card of prompt tools. */
   question?: [string, string];
 }
@@ -29,6 +31,8 @@ export const tools: ToolInfo[] = [
   { href: '/campaign-links', name: 'Campaign Links', group: 'Everyday office', summary: 'Build consistent tracking links for every channel in one go, ready for Google Analytics.' },
   { href: '/brand-kit', name: 'Brand Kit', group: 'Everyday office', summary: 'Enter your company details, color and logo once. The other tools fill them in for you.' },
   { href: '/html', name: 'HTML Preview', group: 'Everyday office', summary: 'Write HTML and see it live at phone, tablet and desktop width.' },
+  { href: '/gifts', name: 'Gift Catch', group: 'Take a break', season: true, summary: 'Catch parcels with the sledge through four weeks of Advent, and watch out for icicles.' },
+  { href: '/midnight', name: 'Midnight on the Rhine', group: 'Take a break', season: true, summary: 'Light every window before the new year. Eight houses to puzzle over.' },
   { href: '/tictactoe', name: 'Tic Tac Toe', group: 'Take a break', summary: 'Play a friend or the computer, from easy to unbeatable.' },
   { href: '/snake', name: 'Snake', group: 'Take a break', summary: 'Arrow keys or swipe. Your best score is saved.' },
   { href: '/run', name: 'Ampersand Run', group: 'Take a break', summary: 'Jump through the work week with the & from Miraka & Co., from Monday to Friday.' },

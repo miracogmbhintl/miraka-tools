@@ -76,7 +76,7 @@ test('website audit reports what is there', () => {
   const bad = auditPage(input('<html><body><h1>A</h1><h1>B</h1><img src=x><script>var price="contact"</script></body></html>'));
   const status = Object.fromEntries(bad.findings.map((f) => [f.id, f.status]));
   assert.equal(status.title, 'fail'); assert.equal(status.h1, 'warn'); assert.equal(status.alt, 'fail'); assert.equal(status.contact, 'warn'); assert.equal(status.viewport, 'fail');
-  const good = auditPage(input(`<html lang="de"><head><title>Miraka &amp; Co. Beratung in Basel</title><meta name="description" content="${'x'.repeat(120)}"><meta name="viewport" content="width=device-width"><link rel="shortcut icon" href="/f.ico"><script type="application/ld+json">{"@type":"Organization"}</script></head><body><h1>Hallo</h1><a href="tel:1">x</a>${'<p>wort </p>'.repeat(200)}</body></html>`));
+  const good = auditPage(input(`<html lang="de"><head><title>Miraka &amp; Co. Beratung in Basel</title><meta name="description" content="${'x'.repeat(120)}"><meta name="viewport" content="width=device-width"><link rel="shortcut icon" href="/f.ico"><script type="application/ld+json">{"@type":"Organization"}</script></head><body><h1>Beratung in Basel</h1><a href="tel:1">x</a>${'<p>wort </p>'.repeat(200)}</body></html>`));
   const s2 = Object.fromEntries(good.findings.map((f) => [f.id, f.status]));
   for (const k of ['title', 'description', 'h1', 'viewport', 'icon', 'schema', 'contact', 'words', 'lang']) assert.equal(s2[k], 'pass', k);
   assert.equal(good.page.title, 'Miraka & Co. Beratung in Basel');
@@ -280,4 +280,76 @@ test('agents: every game can be played to the end in turns', async () => {
     assert.match(r.text, /All five tours/);
   }
   assert.throws(() => playGame('city_courier', { state: 'C9.1.3.0.1!1!!' }), /state/);
+});
+
+test('website audit judges quality, not only presence', async () => {
+  const { scoresOf } = await import('../src/lib/audit-types.ts');
+  const page = (html: string) => auditPage(input(html)), status = (html: string) => Object.fromEntries(page(html).findings.map((f) => [f.id, f.status]));
+  const a = status('<h1>M&CO</h1><h3>Zu tief</h3><script type="application/ld+json">{oops}</script><a href="/x"><svg></svg></a><form><input name="a"><label>Mail <input type="email"></label></form>');
+  for (const k of ['h1', 'order', 'labels', 'link-names']) assert.equal(a[k], 'warn', k);
+  assert.equal(a.schema, 'fail');
+  const b = status('<h1>Dachdecker in Basel</h1><h2>Angebot</h2><h3>Solar</h3><a href="/x" aria-label="Instagram"><svg></svg></a><form><label for="q">Suche</label><input id="q"></form>');
+  for (const k of ['h1', 'order', 'labels', 'link-names']) assert.equal(b[k], 'pass', k);
+  const s = scoresOf(page('<h1>x</h1>').findings); assert.ok(Object.values(s).every((n) => n >= 0 && n <= 100));
+});
+
+test('whole website: pages, broken links, duplicates and the second domain', async () => {
+  const { checkWholeSite } = await import('../src/server/check-whole-site.ts');
+  const original = globalThis.fetch, html = (body: string) => new Response(`<html><head><title>Gleicher Titel fuer alle Seiten</title></head><body>${body}</body></html>`, { headers: { 'content-type': 'text/html' } });
+  const seen: string[] = [];
+  globalThis.fetch = (async (u: URL | string) => {
+    const x = new URL(String(u)); seen.push(x.href);
+    if (x.hostname === 'firma-muster.ch') return new Response(null, { status: 301, headers: { location: 'https://www.firma-muster.ch/' } });
+    switch (x.pathname) {
+      case '/': return html('<h1>Dachdecker in Basel</h1><a href="/weg">a</a><a href="/alt">b</a><a href="/datei.pdf">c</a><a href="https://andere.ch/">d</a>');
+      case '/sitemap.xml': return new Response('<urlset><url><loc>https://www.firma-muster.ch/</loc></url><url><loc>https://www.firma-muster.ch/team</loc></url><url><loc>https://fremd.ch/x</loc></url></urlset>');
+      case '/team': return html('<h1>Unser Team</h1>');
+      case '/alt': return new Response(null, { status: 301, headers: { location: '/team' } });
+      case '/datei.pdf': return new Response('x');
+      default: return new Response('', { status: 404 });
+    }
+  }) as typeof fetch;
+  try {
+    const r = await checkWholeSite('https://www.firma-muster.ch/', 'de');
+    assert.deepEqual(r.pages.map((p) => new URL(p.url).pathname).sort(), ['/', '/team']);
+    assert.deepEqual(r.broken.map((b) => new URL(b.url).pathname), ['/weg']); assert.equal(r.redirected.length, 1);
+    assert.equal(r.sameTitle.length, 1); assert.equal(r.domain?.status, 'pass'); assert.equal(r.sitemapPages, 2);
+    assert.ok(!seen.some((u) => /fremd|andere/.test(u)), 'never leaves the website'); assert.ok(seen.length < 45);
+  } finally { globalThis.fetch = original; }
+});
+
+test('holiday games: every week and every house can be completed, by people and agents', async () => {
+  const { COLS, LEVELS, moveTo, newCatch, newHouse, solveHouse, stepCatch, toggle, WEEKS } = await import('../src/lib/holiday.ts');
+  for (let week = 0; week < WEEKS; week++) for (let n = 0; n < 15; n++) {
+    const g = newCatch(week, 'running');
+    for (let i = 0; i < 120 * 120 && g.state === 'running'; i++) {
+      const next = g.items.filter((x) => x.kind !== 'ice' && x.y < 264).sort((a, b) => b.y - a.y)[0];
+      if (next) moveTo(g, next.col);
+      stepCatch(g, 1 / 120);
+    }
+    assert.equal(g.state, week === WEEKS - 1 ? 'won' : 'cleared', `week ${week}`);
+    if (week >= 2) assert.ok(g.found, 'bonus can be reached');
+  }
+  const lazy = newCatch(3, 'running'); for (let i = 0; i < 120 * 60 && lazy.state === 'running'; i++) { moveTo(lazy, i % COLS); stepCatch(lazy, 1 / 120); } assert.notEqual(lazy.state, 'won');
+  LEVELS.forEach((size, level) => { for (let n = 0; n < 20; n++) { const h = newHouse(level), s = solveHouse(h.lit, size)!; assert.ok(s && s.length <= h.par && s.length > 0); assert.ok(s.reduce((l, i) => toggle(l, size, i), h.lit).every(Boolean)); } });
+
+  const { playGame } = await import('../src/lib/agent-games.ts');
+  const stateOf = (x: string) => /^state: (.+)$/m.exec(x)![1];
+  for (let n = 0; n < 5; n++) {
+    let r = playGame('gift_catch');
+    for (let k = 0; k < 120 && !r.over; k++) { const row = /^next {2}(.+)$/m.exec(r.text)![1].split(' '); assert.ok(row.includes('P'), r.text); r = playGame('gift_catch', { state: stateOf(r.text), move: String(row.indexOf('P') + 1) }); }
+    assert.match(r.text, /Merry Christmas/);
+    r = playGame('midnight_windows');
+    for (let k = 0; k < 10 && !r.over; k++) { const m = /^M(\d)\.\d+\.(\d+)$/.exec(stateOf(r.text))!, size = LEVELS[Number(m[1])]; r = playGame('midnight_windows', { state: stateOf(r.text), move: solveHouse([...m[2]].map((c) => c === '1'), size)!.map((i) => `${String.fromCharCode(65 + (i % size))}${Math.floor(i / size) + 1}`).join(' ') }); }
+    assert.match(r.text, /Happy new year/);
+  }
+  assert.throws(() => playGame('gift_catch', { state: 'G9.9' }), /state/); assert.throws(() => playGame('midnight_windows', { move: 'Z9' }), /not a window/);
+});
+
+test('guides: complete in both languages, Swiss spelling, short titles, working links', async () => {
+  const { articles, articleFor } = await import('../src/lib/articles.ts'); const { guides } = await import('../src/lib/guides.ts'); const { tools } = await import('../src/lib/tools.ts');
+  const texts = JSON.stringify([articles, guides]); assert.ok(!texts.includes('ß') || texts.match(/ß/g)!.length <= 4, 'ß only where it is the topic');
+  for (const a of articles) { for (const i of [0, 1]) { assert.ok(a.title[i].length <= 62, a.title[i]); assert.ok(a.description[i].length >= 70 && a.description[i].length <= 165, `${a.description[i].length} ${a.description[i]}`); } assert.ok(tools.some((x) => x.href === a.tool!.href) || a.tool!.href === '/agents'); }
+  for (const s of Object.values(articleFor)) assert.ok(articles.some((a) => a.slug === s));
+  for (const x of tools) { assert.ok(guides[x.href], x.href); for (const n of guides[x.href].next) assert.ok(tools.some((y) => y.href === n), n); }
 });

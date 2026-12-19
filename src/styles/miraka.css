@@ -77,7 +77,7 @@ html[data-focus]::view-transition-new(root) { animation: mk-open 0.28s cubic-bez
 .mk-controls > *, .mk-result > * { min-width: 0; }
 @media (max-width: 860px) {
   .mk-bench, .mk-bench-wide { grid-template-columns: minmax(0, 1fr); }
-  .mk-bench:has(.mk-board, .mk-arcade) .mk-result { order: -1; }
+  .mk-bench:has(.mk-board, .mk-arcade, .mk-house) .mk-result { order: -1; }
 }
 .mk-panel { background: var(--mk-surface); border: 1px solid var(--mk-line); border-radius: var(--mk-r-panel); padding: 20px; display: grid; gap: 16px; }
 .mk-panel > * { min-width: 0; }
